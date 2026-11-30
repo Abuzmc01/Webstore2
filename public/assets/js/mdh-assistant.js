@@ -19,7 +19,16 @@
   var css = "" +
     "#mdhA-btn{position:fixed;right:20px;bottom:20px;z-index:99990;width:58px;height:58px;border:0;border-radius:50%;cursor:pointer;" +
     "background:linear-gradient(135deg,#ff1e3c,#b4001c);color:#fff;box-shadow:0 6px 24px rgba(255,0,40,.45);display:flex;align-items:center;justify-content:center;transition:transform .2s}" +
-    "#mdhA-btn:hover{transform:scale(1.07)}#mdhA-btn svg{width:28px;height:28px}" +
+    "#mdhA-btn:hover{transform:scale(1.07)}#mdhA-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}" +
+    "#mdhA-btn::before{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(255,30,60,.55);animation:mdhAring 2.6s ease-out infinite}" +
+    "@keyframes mdhAring{0%{box-shadow:0 0 0 0 rgba(255,30,60,.5)}70%,100%{box-shadow:0 0 0 14px rgba(255,30,60,0)}}" +
+    "#mdhA-btn .ic{position:absolute;display:flex;transition:transform .25s ease,opacity .2s ease}" +
+    "#mdhA-btn .ic svg{width:30px;height:30px;display:block}#mdhA-btn .ic.x svg{width:24px;height:24px}" +
+    "#mdhA-btn .ic.x{opacity:0;transform:rotate(-90deg) scale(.6)}" +
+    "#mdhA-btn[aria-expanded=true] .ic.c{opacity:0;transform:rotate(90deg) scale(.6)}#mdhA-btn[aria-expanded=true] .ic.x{opacity:1;transform:none}" +
+    "#mdhA-btn[aria-expanded=true]::before,#mdhA-btn[aria-expanded=true] .on{display:none}" +
+    "#mdhA-btn .on{position:absolute;right:3px;bottom:3px;width:14px;height:14px;border-radius:50%;background:#22c55e;border:2.5px solid #c8001f}" +
+    "@media(prefers-reduced-motion:reduce){#mdhA-btn::before{animation:none}#mdhA-btn .ic{transition:none}}" +
     "#mdhA{position:fixed;right:20px;bottom:90px;z-index:99991;width:370px;max-width:calc(100vw - 32px);height:560px;max-height:calc(100vh - 120px);" +
     "display:none;flex-direction:column;background:#0b0b0e;border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;" +
     "box-shadow:0 20px 60px rgba(0,0,0,.65);font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#e8e8ee}" +
@@ -67,7 +76,12 @@
   btn.id = "mdhA-btn";
   btn.type = "button";
   btn.setAttribute("aria-label", "Buka asisten MineIDHost");
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>';
+  btn.setAttribute("aria-expanded", "false");
+  btn.innerHTML =
+    '<span class="ic c" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2.5C6.48 2.5 2 6.43 2 11.28c0 2.6 1.29 4.93 3.33 6.54-.12 1.3-.6 2.6-1.5 3.62a.5.5 0 0 0 .44.83c1.98-.14 3.74-.86 5-1.86.88.2 1.8.31 2.73.31 5.52 0 10-3.93 10-8.78S17.52 2.5 12 2.5Z"/>' +
+    '<circle cx="7.6" cy="11.3" r="1.45" fill="#d4001f"/><circle cx="12" cy="11.3" r="1.45" fill="#d4001f"/><circle cx="16.4" cy="11.3" r="1.45" fill="#d4001f"/></svg></span>' +
+    '<span class="ic x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>' +
+    '<span class="on" aria-hidden="true"></span>';
 
   var box = document.createElement("div");
   box.id = "mdhA";
