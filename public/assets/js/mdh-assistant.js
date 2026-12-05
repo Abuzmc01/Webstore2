@@ -35,7 +35,16 @@
     "#mdhA.open{display:flex}" +
     "#mdhA .h{display:flex;align-items:center;gap:10px;padding:13px 14px;background:linear-gradient(135deg,rgba(255,23,63,.22),rgba(11,11,14,1));border-bottom:1px solid rgba(255,255,255,.08)}" +
     "#mdhA .h img{width:30px;height:30px}#mdhA .h b{display:block;font-size:15px;color:#fff}#mdhA .h small{color:#9a9aa4;font-size:12px}" +
-    "#mdhA .h button{margin-left:auto;background:none;border:0;color:#aaa;font-size:24px;cursor:pointer;line-height:1;padding:0 4px}" +
+    "#mdhA .h button{background:none;border:0;color:#aaa;font-size:24px;cursor:pointer;line-height:1;padding:0 4px}#mdhA .h button:hover{color:#fff}" +
+    "#mdhA .h .fs{margin-left:auto;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;padding:0}#mdhA .h .fs:hover{background:rgba(255,255,255,.08)}" +
+    "#mdhA .h .fs svg{width:19px;height:19px}#mdhA .h .fs .c,#mdhA.full .h .fs .o{display:none}#mdhA.full .h .fs .c{display:block}" +
+    "#mdhA .h .x{width:34px;height:34px;border-radius:10px}#mdhA .h .x:hover{background:rgba(255,255,255,.08)}" +
+    "#mdhA.full{top:0;left:0;right:0;bottom:0;width:auto;max-width:none;height:auto;max-height:none;border-radius:0;border:0}" +
+    "#mdhA.full.kb{top:var(--mdhA-top,0px);bottom:auto;height:var(--mdhA-h,100vh)}" +
+    "#mdhA.full .h{padding-left:max(14px,calc((100% - 880px)/2));padding-right:max(14px,calc((100% - 880px)/2))}" +
+    "#mdhA.full .m,#mdhA.full .chips,#mdhA.full form.i{width:100%;max-width:880px;margin-left:auto;margin-right:auto}" +
+    "#mdhA.full .b{max-width:78%;font-size:15px}#mdhA.full form.i{padding-bottom:max(10px,env(safe-area-inset-bottom))}" +
+    "body.mdhA-full #mdhA-btn{display:none}body.mdhA-full{overflow:hidden}" +
     "#mdhA .m{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}" +
     "#mdhA .b{max-width:88%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.55;word-wrap:break-word}" +
     "#mdhA .b.bot{align-self:flex-start;background:#15151a;border:1px solid rgba(255,255,255,.06);color:#d6d6de}" +
@@ -93,7 +102,10 @@
   box.setAttribute("aria-label", "Asisten MineIDHost");
   box.innerHTML =
     '<div class="h"><img src="/assets/images/logo.svg" alt=""><div><b>Asisten MineIDHost</b><small>Jawab dari tutorial & info layanan</small></div>' +
-    '<button type="button" aria-label="Tutup">&times;</button></div>' +
+    '<button type="button" class="fs" aria-label="Layar penuh" title="Layar penuh" aria-pressed="false">' +
+    '<svg class="o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' +
+    '<svg class="c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>' +
+    '<button type="button" class="x" aria-label="Tutup">&times;</button></div>' +
     '<div class="m" aria-live="polite"></div>' +
     '<div class="chips"></div>' +
     '<form class="i"><button type="button" class="att" aria-label="Kirim foto" title="Kirim foto" hidden>📷</button><input type="file" accept="image/*" hidden>' +
@@ -588,6 +600,7 @@
   var started = false;
   function open() {
     box.classList.add("open");
+    if (box.classList.contains("full")) document.body.classList.add("mdhA-full");
     btn.setAttribute("aria-expanded", "true");
     unread = 0; badge();
     if (!started) {
@@ -638,11 +651,25 @@
   }
   function close() {
     box.classList.remove("open", "kb");
+    document.body.classList.remove("mdhA-full");
     btn.setAttribute("aria-expanded", "false");
     startPoll();
   }
   btn.addEventListener("click", function () { box.classList.contains("open") ? close() : open(); });
-  box.querySelector(".h button").addEventListener("click", close);
+  box.querySelector(".h .x").addEventListener("click", close);
+  // Layar penuh: diingat di perangkat ini
+  var fsBtn = box.querySelector(".h .fs");
+  function setFull(on) {
+    box.classList.toggle("full", on);
+    document.body.classList.toggle("mdhA-full", on && box.classList.contains("open"));
+    fsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fsBtn.setAttribute("aria-label", on ? "Keluar layar penuh" : "Layar penuh");
+    fsBtn.title = on ? "Keluar layar penuh" : "Layar penuh";
+    try { localStorage.setItem("mdhA-full", on ? "1" : "0"); } catch (e) {}
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  fsBtn.addEventListener("click", function () { setFull(!box.classList.contains("full")); input.focus(); });
+  try { if (localStorage.getItem("mdhA-full") === "1") box.classList.add("full"); } catch (e) {}
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (live && live.status !== "closed") liveSend(input.value); else ask(input.value);
