@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin UpCloud | MineIDHost</title>
+<link rel="icon" href="/assets/images/logo.svg" type="image/svg+xml">
+<style>
+:root{--bg:#07070a;--panel:#0d0d11;--panel2:#121217;--line:rgba(255,255,255,.08);--text:#e8e8ee;--muted:#9a9aa4;--red:#ff173f;--red2:#ff3150;--ok:#2ecc71;--warn:#f5b041;--blue:#6aa8ff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea,select{font-family:inherit}
+a{color:var(--red2)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.top{display:flex;align-items:center;gap:10px;height:56px;padding:0 14px;border-bottom:1px solid var(--line);background:#09090c;position:sticky;top:0;z-index:20}
+.top img{width:28px;height:28px}
+.top b{font-size:15px}
+.top .st{margin-left:auto;font-size:12.5px;color:var(--muted);display:flex;gap:10px;align-items:center}
+.top button{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:#ccc;cursor:pointer;font-size:12px}
+.top .mdh-theme-btn{margin-left:10px}
+.top .st[hidden] + .mdh-theme-btn{margin-left:auto}
+#login{max-width:360px;margin:12vh auto;padding:26px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#login h1{margin:0 0 6px;font-size:22px}
+#login p{margin:0 0 16px;color:var(--muted);font-size:14px}
+#login input{width:100%;margin-bottom:10px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#fff;font-size:15px}
+#login button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.e{color:#ff8b9c;font-size:13px;margin-top:8px;min-height:18px}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto}
+.tabs button{padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:transparent;color:#ccc;cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}
+.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar h2{margin:0 auto 0 0;font-size:19px}
+select,.inp,textarea{padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:#fff;font-size:14px}
+.btn{padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:transparent;color:#ddd;cursor:pointer;font-weight:600;font-size:13.5px;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.del{border-color:rgba(255,49,80,.5);color:#ff8b9c}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{width:100%;min-width:980px;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;padding:10px 12px;background:rgba(255,49,80,.08);color:#fff;font-weight:600;white-space:nowrap}
+td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top;color:#ddd}
+td small{display:block;color:var(--muted);font-size:12px}
+tr:hover td{background:var(--panel2)}
+.acts{display:flex;gap:4px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:999px;font-weight:700;white-space:nowrap}
+.tag.ok{background:rgba(46,204,113,.15);color:var(--ok)}
+.tag.warn{background:rgba(245,176,65,.15);color:var(--warn)}
+.tag.bad{background:rgba(255,49,80,.15);color:#ff8b9c}
+.tag.off{background:rgba(255,255,255,.07);color:#999}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.box{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:12px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg .full{grid-column:1/-1}
+label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.fg select,.fg .inp,.fg textarea{width:100%}
+.ck{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;margin-top:4px}
+.ck label{display:flex;gap:6px;align-items:center}
+.sum{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:14px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;font-size:14px;color:var(--muted)}
+.sum b{color:#fff}
+.other{margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.7}
+.other a{color:var(--blue);cursor:pointer;text-decoration:underline}
+.note{padding:12px 14px;border-left:3px solid var(--warn);background:rgba(245,176,65,.06);border-radius:0 10px 10px 0;color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:12px}
+.note b{color:#fff}
+.res{padding:16px;border:1px solid rgba(46,204,113,.45);border-radius:12px;background:rgba(46,204,113,.06);margin-top:14px}
+.res .pw{display:flex;gap:8px;align-items:center;margin-top:8px}
+.res .pw code{padding:8px 10px;background:#09090c;border:1px solid var(--line);border-radius:8px;font-size:15px;user-select:all}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.acc{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.acc .h{display:flex;gap:8px;align-items:center}
+.acc .h b{font-size:15px;flex:1}
+.acc .k{font-size:22px;font-weight:700;margin:8px 0 2px}
+.acc small{display:block;color:var(--muted);font-size:12.5px}
+.acc .ft{display:flex;gap:6px;margin-top:10px}
+.acc .cr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 6px}
+.acc .cr span{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:11.5px;color:var(--muted)}
+.acc .cr b{display:block;color:#fff;font-size:14px}
+.modal{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow-y:auto}
+.modal .in{width:100%;max-width:520px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.modal h3{margin:0 0 12px;font-size:18px}
+.modal p{color:var(--muted);font-size:14px;margin:0 0 12px}
+.modal .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.modal .inp,.modal select{width:100%;margin-bottom:10px}
+.lg{padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.lg:first-child{border-top:0}
+.lg small{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#222;color:#fff;font-size:13.5px;display:none;z-index:60;max-width:90vw}
+@media(max-width:640px){.fg{grid-template-columns:1fr}}
+</style>
+<script>(function(){try{var t=localStorage.getItem("mdh-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="stylesheet" href="/assets/css/mdh-theme.css">
+</head>
+<body>
+
+<header class="top">
+  <img src="/assets/images/logo.svg" alt="">
+  <b>Admin UpCloud</b>
+  <div class="st" id="st" hidden><span id="me"></span><button type="button" id="logout">Keluar</button></div>
+</header>
+
+<form id="login" hidden>
+  <h1>Masuk admin UpCloud</h1>
+  <p>Halaman internal. Password sama dengan admin VPS Vultr.</p>
+  <input id="luser" placeholder="Username kamu" maxlength="20" autocomplete="username">
+  <input id="lpass" type="password" placeholder="Password admin VPS" autocomplete="current-password">
+  <button type="submit">Masuk</button>
+  <div class="e" id="lerr"></div>
+</form>
+
+<main id="app" hidden>
+  <div class="tabs">
+    <button type="button" data-tab="vps" class="on">Server</button>
+    <button type="button" data-tab="buat">+ Buat server</button>
+    <button type="button" data-tab="akun">Akun mitra</button>
+    <button type="button" data-tab="log">Riwayat</button>
+    <a class="btn" href="/admin-vultr" style="margin-left:auto;text-decoration:none">Admin Vultr →</a>
+  </div>
+
+  <section id="t-vps">
+    <div class="bar">
+      <h2>Semua server <span id="vCnt" style="color:var(--muted);font-weight:400;font-size:14px"></span></h2>
+      <select id="vAkun"><option value="">Semua akun</option></select>
+      <input class="inp" id="vQ" type="search" placeholder="Cari label, IP, hostname...">
+      <button type="button" class="btn" id="vRef">Muat ulang</button>
+    </div>
+    <div class="e" id="vErr"></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Server</th><th>Akun mitra</th><th>IP</th><th>Password root</th><th>Spesifikasi</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody id="vRows"><tr><td colspan="7" class="empty">Memuat...</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section id="t-buat" hidden>
+    <form class="box" id="cf">
+      <div class="fg">
+        <div class="full"><label class="l" for="cAkun">Akun mitra</label><select id="cAkun"></select></div>
+        <div><label class="l" for="cZone">Lokasi</label><select id="cZone"></select></div>
+        <div><label class="l" for="cTipe">Jenis plan</label><select id="cTipe"></select></div>
+        <div class="full"><label class="l" for="cPlan">Plan</label><select id="cPlan"></select><div class="other"><a id="cRefCat">Perbarui daftar plan dari UpCloud</a> <span id="cCatTime"></span></div></div>
+        <div class="full"><label class="l" for="cOs">Sistem operasi</label><select id="cOs"></select></div>
+        <div><label class="l" for="cLabel">Label</label><input class="inp" id="cLabel" maxlength="60" placeholder="contoh: sgp-mc-1"></div>
+        <div><label class="l" for="cHost">Hostname (opsional)</label><input class="inp" id="cHost" maxlength="63" placeholder="otomatis dari label"></div>
+        <div class="full"><label class="l" for="cSsh">SSH public key (opsional)</label><textarea id="cSsh" rows="2" placeholder="ssh-ed25519 AAAA... nama@hp"></textarea></div>
+      </div>
+      <div class="ck">
+        <label><input type="checkbox" id="cV6" checked> IPv6</label>
+        <label id="wPaksa" hidden><input type="checkbox" id="cPaksa"> Tetap buat walau saldo kurang</label>
+      </div>
+      <div class="sum" id="cSum"></div>
+      <div class="e" id="cErr"></div>
+      <button type="submit" class="btn pri" id="cGo" style="margin-top:10px">Buat server</button>
+      <div id="cRes"></div>
+    </form>
+  </section>
+
+  <section id="t-akun" hidden>
+    <div class="bar"><h2>Akun UpCloud mitra</h2><button type="button" class="btn" id="aRef">Muat ulang</button><button type="button" class="btn pri" id="aAdd">+ Tambah akun</button></div>
+    <div class="note"><b>Cara mitra membuat API token:</b> login <b>hub.upcloud.com</b> → <b>Account → API tokens</b> → <b>Create token</b>. Di <b>Allowed IP ranges</b> isi <b>0.0.0.0/0</b> dan <b>::/0</b> (server website tidak punya IP tetap), pilih masa berlaku terlama, lalu salin token yang diawali <b>ucat_</b>. Token disimpan terenkripsi dan tidak pernah ditampilkan lagi. Kalau token kedaluwarsa, cukup Edit akun dan tempel token baru.</div>
+    <div class="cards" id="aList"><div class="empty">Memuat...</div></div>
+  </section>
+
+  <section id="t-log" hidden>
+    <div class="bar"><h2>Riwayat aktivitas</h2><button type="button" class="btn" id="lRef">Muat ulang</button></div>
+    <div class="box" id="lList"><div class="empty">Memuat...</div></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden><div class="in" id="mIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var CAT = null, ACC = [], VPS = [], refreshTimer = null;
+  var TIPE = { general: "General Purpose", dev: "Developer (murah)", hicpu: "High CPU", himem: "High Memory", cloudnative: "Cloud Native", gpu: "GPU" };
+  var ZONE_ID = { sg: "Singapura", au: "Australia", de: "Jerman", fi: "Finlandia", nl: "Belanda", uk: "Inggris", us: "Amerika", es: "Spanyol", pl: "Polandia", se: "Swedia", dk: "Denmark", no: "Norwegia" };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function sym() { var a = ACC.filter(function (x) { return x.info && x.info.ok; })[0]; return a ? a.info.simbol : "€"; }
+  function money(n, s) { return (n < 0 ? "-" : "") + (s || sym()) + Math.abs(Number(n || 0)).toFixed(2).replace(/\.00$/, ""); }
+  function gb(mb) { return mb >= 1024 ? (mb / 1024).toFixed(mb % 1024 ? 1 : 0) + " GB" : mb + " MB"; }
+  function toast(m) { var t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = "none"; }, 3600); }
+  function when(ms) { return new Date(ms).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + " WIB"; }
+  function copy(text) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast("Disalin"); }, function () { prompt("Salin:", text); }); }
+  function zoneName(id) {
+    var z = CAT && CAT.zones.filter(function (x) { return x.id === id; })[0];
+    return z ? z.nama : id;
+  }
+
+  function api(body) {
+    return fetch("/api/upcloud", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: "Respon tidak valid (HTTP " + r.status + ")" }; }).then(function (j) { j._s = r.status; if (r.status === 401 && body.action !== "login" && body.action !== "me") showLogin("Sesi habis, silakan masuk lagi."); return j; }); });
+  }
+  function showLogin(msg) { $("app").hidden = true; $("st").hidden = true; $("login").hidden = false; $("lerr").textContent = msg || ""; }
+  function showApp(u) { $("login").hidden = true; $("app").hidden = false; $("st").hidden = false; $("me").textContent = u + " | MineIDHost"; loadAccounts().then(function () { return loadCatalog(); }).then(loadVps); }
+  $("login").addEventListener("submit", function (e) {
+    e.preventDefault(); $("lerr").textContent = "";
+    api({ action: "login", user: $("luser").value.trim(), password: $("lpass").value }).then(function (r) {
+      if (!r.ok) { $("lerr").textContent = r.error || "Gagal masuk"; return; }
+      $("lpass").value = ""; showApp(r.user);
+    }).catch(function () { $("lerr").textContent = "Server tidak bisa dihubungi."; });
+  });
+  $("logout").addEventListener("click", function () { api({ action: "logout" }).then(function () { showLogin(""); }); });
+
+  document.querySelector(".tabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-tab]"); if (!b) return;
+    document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    ["vps", "buat", "akun", "log"].forEach(function (t) { $("t-" + t).hidden = t !== b.dataset.tab; });
+    if (b.dataset.tab === "log") loadLog();
+    if (b.dataset.tab === "buat") fillCreate();
+  });
+
+  // ---------------------------------------------------------------- akun
+  function loadAccounts() {
+    $("aList").innerHTML = '<div class="empty">Memuat saldo...</div>';
+    return api({ action: "accounts" }).then(function (r) {
+      if (!r.ok) { $("aList").innerHTML = '<div class="empty">' + esc(r.error) + "</div>"; return; }
+      ACC = r.accounts;
+      $("aList").innerHTML = ACC.length ? ACC.map(function (a) {
+        var i = a.info || {};
+        var s = i.simbol;
+        return '<div class="acc"><div class="h"><b>' + esc(a.nama) + "</b>" + (a.aktif ? (i.ok ? '<span class="tag ok">OK</span>' : '<span class="tag bad">Error</span>') : '<span class="tag off">Nonaktif</span>') + "</div>" +
+          (i.ok ? '<div class="k" style="color:' + (i.kredit <= 0 ? "#ff8b9c" : i.kredit < i.bulanan ? "var(--warn)" : "#fff") + '">' + money(i.kredit, s) + '</div><small>saldo UpCloud (langsung dari akun)</small>' +
+            '<div class="cr"><span>Biaya/bulan<b>' + money(i.bulanan, s) + '</b></span><span>Sisa stlh 1 bln<b style="color:' + (i.sisaSetelah < 0 ? "#ff8b9c" : "#fff") + '">' + money(i.sisaSetelah, s) + '</b></span><span>Server<b>' + i.jumlahServer + "</b></span></div>" +
+            (i.server && i.server.length ? "<small>" + i.server.map(function (x) { return esc(x.label || x.plan) + " " + (x.biaya != null ? money(x.biaya, s) : "?") + "/bln"; }).join(" · ") + "</small>" : "") +
+            (i.tanpaHarga && i.tanpaHarga.length ? '<small style="color:var(--warn)">Harga plan tidak dikenal: ' + esc(i.tanpaHarga.join(", ")) + "</small>" : "") +
+            "<small>" + esc(i.username) + (a.tanggal ? " · dibuat " + esc(a.tanggal.split("-").reverse().join("/")) : "") + "</small>"
+          : '<small style="color:#ff8b9c;margin-top:8px">' + esc(i.error || "") + "</small>") +
+          "<small>Mitra: " + esc(a.mitra || "-") + " · " + (a.jenisKey === "token" ? "token" : "subaccount") + " ••••" + esc(a.keyAkhir) + "</small>" + (a.catatan ? "<small>" + esc(a.catatan) + "</small>" : "") +
+          '<div class="ft"><button type="button" class="btn sm" data-aedit="' + a.id + '">Edit</button></div></div>';
+      }).join("") : '<div class="empty">Belum ada akun. Klik + Tambah akun.</div>';
+      $("vAkun").innerHTML = '<option value="">Semua akun</option>' + ACC.map(function (a) { return '<option value="' + a.id + '">' + esc(a.nama) + "</option>"; }).join("");
+    });
+  }
+  $("aRef").addEventListener("click", loadAccounts);
+  $("aAdd").addEventListener("click", function () { accForm(null); });
+  $("aList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-aedit]"); if (!b) return;
+    accForm(ACC.filter(function (a) { return a.id === b.dataset.aedit; })[0]);
+  });
+  function accForm(a) {
+    openModal('<h3>' + (a ? "Edit akun" : "Tambah akun UpCloud") + "</h3>" +
+      '<label class="l">Nama akun (bebas)</label><input class="inp" id="fNama" maxlength="60" value="' + esc(a ? a.nama : "") + '" placeholder="contoh: UpCloud #1">' +
+      '<label class="l">Nama mitra</label><input class="inp" id="fMitra" maxlength="80" value="' + esc(a ? a.mitra : "") + '">' +
+      '<label class="l">API token UpCloud' + (a ? " (kosongkan kalau tidak diganti)" : "") + '</label><input class="inp mono" id="fKey" maxlength="300" autocomplete="off" placeholder="' + (a ? "••••" + esc(a.keyAkhir) : "ucat_...") + '">' +
+      '<label class="l">Tanggal dibuat</label><input class="inp" id="fTgl" type="date" value="' + esc(a && a.tanggal ? a.tanggal : new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)) + '">' +
+      '<label class="l">Catatan</label><input class="inp" id="fCat" maxlength="300" value="' + esc(a ? a.catatan : "") + '">' +
+      '<label style="display:flex;gap:6px;align-items:center;font-size:13.5px"><input type="checkbox" id="fAktif"' + (!a || a.aktif ? " checked" : "") + "> Aktif (dipakai untuk membuat server)</label>" +
+      '<div class="e" id="fErr"></div><div class="row"><button type="button" class="btn pri" id="fSave">Simpan</button><button type="button" class="btn" data-close>Batal</button>' +
+      (a ? '<button type="button" class="btn del" id="fDel" style="margin-left:auto">Hapus akun</button>' : "") + "</div>");
+    $("fSave").onclick = function () {
+      this.disabled = true; $("fErr").textContent = "Mengecek token ke UpCloud...";
+      api({ action: "account_save", id: a && a.id, nama: $("fNama").value, mitra: $("fMitra").value, token: $("fKey").value.trim(), tanggal: $("fTgl").value, catatan: $("fCat").value, aktif: $("fAktif").checked }).then(function (r) {
+        $("fSave").disabled = false;
+        if (!r.ok) { $("fErr").textContent = r.error; return; }
+        closeModal(); toast("Akun tersimpan" + (r.account.info.username ? " (" + r.account.info.username + ")" : ""));
+        loadAccounts().then(function () { if (!CAT || !CAT.plans.length) loadCatalog(true); });
+      });
+    };
+    if (a) $("fDel").onclick = function () {
+      if (!this.dataset.c) { this.dataset.c = 1; this.textContent = "Yakin? Server di UpCloud tidak ikut terhapus"; return; }
+      api({ action: "account_delete", id: a.id }).then(function (r) { closeModal(); toast(r.ok ? "Akun dihapus dari website" : r.error); loadAccounts(); });
+    };
+  }
+
+  // ---------------------------------------------------------------- daftar server
+  function statusTag(v) {
+    if (v.state === "started") return '<span class="tag ok">Running</span>';
+    if (v.state === "stopped") return '<span class="tag off">Mati</span>';
+    if (v.state === "maintenance") return '<span class="tag warn">Proses</span>';
+    if (v.state === "error") return '<span class="tag bad">Error</span>';
+    return '<span class="tag off">' + esc(v.state) + "</span>";
+  }
+  function loadVps() {
+    clearTimeout(refreshTimer);
+    $("vErr").textContent = "";
+    return api({ action: "instances", akun: $("vAkun").value || undefined }).then(function (r) {
+      if (!r.ok) { $("vRows").innerHTML = '<tr><td colspan="7" class="empty">' + esc(r.error) + "</td></tr>"; return; }
+      VPS = r.instances;
+      if (r.errors.length) $("vErr").textContent = "Gagal membaca: " + r.errors.join(" · ");
+      renderVps();
+      if (VPS.some(function (v) { return v.state === "maintenance" || !v.ip; })) refreshTimer = setTimeout(loadVps, 15000);
+    });
+  }
+  function renderVps() {
+    var q = $("vQ").value.trim().toLowerCase();
+    var list = VPS.filter(function (v) { return !q || [v.label, v.hostname, v.ip, v.ipv6, v.akunNama, v.zone, v.plan].join(" ").toLowerCase().indexOf(q) > -1; });
+    $("vCnt").textContent = list.length + " server";
+    $("vRows").innerHTML = list.length ? list.map(function (v) {
+      var on = v.state === "started", off = v.state === "stopped";
+      return "<tr><td><b>" + esc(v.label || "(tanpa label)") + "</b><small>" + esc(v.hostname) + "</small>" + (v.dibuat ? "<small>dibuat " + esc(v.dibuat.slice(0, 10)) + "</small>" : "") + "</td>" +
+        "<td>" + esc(v.akunNama) + "<small>" + esc(zoneName(v.zone)) + " (" + esc(v.zone) + ")</small></td>" +
+        '<td class="mono">' + (v.ip ? esc(v.ip) + ' <button type="button" class="btn sm" data-copy="' + esc(v.ip) + '">Salin</button>' : '<span style="color:var(--muted)">menunggu IP...</span>') + (v.ipv6 ? "<small>" + esc(v.ipv6) + "</small>" : "") + "</td>" +
+        '<td class="mono">' + (v.password
+            ? '<span class="pwv" data-show="0" data-pw="' + esc(v.password) + '">••••••••</span> <button type="button" class="btn sm" data-eye="1">Lihat</button> <button type="button" class="btn sm" data-copy="' + esc(v.password) + '">Salin</button> <button type="button" class="btn sm" data-setpw="' + v.id + '">Ubah</button>'
+            : '<span style="color:var(--muted)">belum ada</span> <button type="button" class="btn sm" data-setpw="' + v.id + '">Isi</button>') + "<small>user root</small></td>" +
+        "<td>" + v.vcpu + " vCPU · " + gb(v.ram) + "<small>" + (v.disk ? v.disk + " GB · " : "") + esc(v.plan) + (v.biaya != null ? " · " + money(v.biaya) + "/bln" : "") + "</small></td>" +
+        "<td>" + statusTag(v) + "</td>" +
+        '<td><div class="acts">' +
+        (on ? '<button type="button" class="btn sm" data-p="reboot" data-id="' + v.id + '">Restart</button><button type="button" class="btn sm" data-p="stop" data-id="' + v.id + '">Stop</button>' : "") +
+        (off ? '<button type="button" class="btn sm" data-p="start" data-id="' + v.id + '">Start</button>' : "") +
+        '<button type="button" class="btn sm" data-up="' + v.id + '">Upgrade</button>' +
+        '<button type="button" class="btn sm del" data-del="' + v.id + '">Hapus</button></div></td></tr>';
+    }).join("") : '<tr><td colspan="7" class="empty">' + (ACC.length ? "Tidak ada server." : "Tambahkan akun mitra dulu di tab Akun mitra.") + "</td></tr>";
+  }
+  $("vRef").addEventListener("click", loadVps);
+  $("vAkun").addEventListener("change", loadVps);
+  $("vQ").addEventListener("input", renderVps);
+  $("vRows").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.copy) return copy(b.dataset.copy);
+    if (b.dataset.eye) {
+      var sp = b.parentNode.querySelector(".pwv"), show = sp.dataset.show !== "1";
+      sp.textContent = show ? sp.dataset.pw : "••••••••"; sp.dataset.show = show ? "1" : "0"; b.textContent = show ? "Sembunyikan" : "Lihat";
+      return;
+    }
+    var id = b.dataset.id || b.dataset.setpw || b.dataset.up || b.dataset.del;
+    var v = VPS.filter(function (x) { return x.id === id; })[0]; if (!v) return;
+    if (b.dataset.p) {
+      if (b.dataset.p !== "start" && !confirm((b.dataset.p === "stop" ? "Matikan" : "Restart") + " server " + v.label + "?")) return;
+      b.disabled = true;
+      api({ action: "power", akun: v.akun, id: v.id, aksi: b.dataset.p, label: v.label }).then(function (r) { toast(r.ok ? "Perintah dikirim" : r.error); setTimeout(loadVps, 5000); });
+    } else if (b.dataset.setpw) {
+      openModal("<h3>Password root " + esc(v.label) + "</h3><p>Untuk server yang dibuat di luar website ini, atau kalau password sudah diganti di dalam server. Disimpan terenkripsi.</p>" +
+        '<input class="inp mono" id="mPw" autocomplete="off" value="' + esc(v.password || "") + '" placeholder="password root">' +
+        '<div class="e" id="mErr"></div><div class="row"><button type="button" class="btn pri" id="mSave">Simpan</button><button type="button" class="btn" data-close>Batal</button></div>');
+      $("mSave").onclick = function () {
+        this.disabled = true;
+        api({ action: "set_password", akun: v.akun, id: v.id, label: v.label, password: $("mPw").value }).then(function (r) {
+          if (!r.ok) { $("mErr").textContent = r.error; $("mSave").disabled = false; return; }
+          closeModal(); toast("Password disimpan"); loadVps();
+        });
+      };
+    } else if (b.dataset.up) {
+      upgradeForm(v);
+    } else if (b.dataset.del) {
+      openModal("<h3>Hapus server " + esc(v.label) + "</h3><p>Server <b>" + esc(v.label) + "</b> (" + esc(v.ip) + ") di akun <b>" + esc(v.akunNama) + "</b> akan dimatikan lalu dihapus permanen dari UpCloud beserta disk dan backup-nya.</p>" +
+        '<label class="l">Ketik label server <code>' + esc(v.label) + '</code> untuk konfirmasi</label><input class="inp mono" id="mKonf" autocomplete="off"><div class="e" id="mErr"></div><div class="row"><button type="button" class="btn del" id="mGo" disabled>Hapus permanen</button><button type="button" class="btn" data-close>Batal</button></div>');
+      $("mKonf").oninput = function () { $("mGo").disabled = this.value !== v.label; };
+      $("mGo").onclick = function () {
+        var btn = this; btn.disabled = true; btn.textContent = "Mematikan & menghapus...";
+        api({ action: "delete", akun: v.akun, id: v.id, label: v.label, ip: v.ip, konfirmasi: $("mKonf").value }).then(function (r) {
+          if (!r.ok) { $("mErr").textContent = r.error; btn.disabled = false; btn.textContent = "Hapus permanen"; return; }
+          closeModal(); toast("Server dihapus"); setTimeout(loadVps, 2000); loadAccounts();
+        });
+      };
+    }
+  });
+  function upgradeForm(v) {
+    openModal("<h3>Upgrade " + esc(v.label) + '</h3><div class="empty">Mengambil paket yang tersedia...</div>');
+    api({ action: "upgrades", akun: v.akun, id: v.id }).then(function (r) {
+      var head = "<h3>Upgrade " + esc(v.label) + "</h3>";
+      if (!r.ok) { $("mIn").innerHTML = head + '<div class="e">' + esc(r.error) + '</div><div class="row"><button type="button" class="btn" data-close>Tutup</button></div>'; return; }
+      var s = r.simbol, cur = r.sekarang, curCost = cur ? cur.bulanan : 0;
+      function spec(p) { return p.vcpu + " vCPU · " + gb(p.ram) + " RAM · " + p.disk + " GB"; }
+      if (!r.plans.length) { $("mIn").innerHTML = head + "<p>Tidak ada paket yang lebih besar di lokasi " + esc(zoneName(v.zone)) + ".</p>" + '<div class="row"><button type="button" class="btn" data-close>Tutup</button></div>'; return; }
+      $("mIn").innerHTML = head +
+        "<p>Sekarang: <b>" + esc(cur ? spec(cur) : v.plan) + "</b>" + (cur ? " — " + money(curCost, s) + "/bln" : "") + "</p>" +
+        '<label class="l">Upgrade ke (paket berikutnya sudah dipilih)</label><select id="mPlan">' + r.plans.map(function (p) {
+          return '<option value="' + esc(p.id) + '">' + esc(TIPE[p.tipe] || p.tipe) + " · " + esc(spec(p)) + " — " + money(p.bulanan, s) + "/bln (+" + money(p.bulanan - curCost, s) + ")</option>";
+        }).join("") + "</select>" +
+        '<div class="sum" id="mUpSum" style="margin-top:4px"></div>' +
+        "<p style=\"margin-top:10px\">Server akan <b>dimatikan</b> sebentar, paket diganti, disk diperbesar kalau paket baru lebih besar, lalu <b>dinyalakan lagi</b> otomatis. Data tidak hilang. Disk tidak bisa dikecilkan lagi setelah diperbesar.</p>" +
+        '<div class="e" id="mErr"></div><div class="row"><button type="button" class="btn pri" id="mGo">Upgrade sekarang</button><button type="button" class="btn" data-close>Batal</button></div>';
+      function upSum() {
+        var p = r.plans.filter(function (x) { return x.id === $("mPlan").value; })[0];
+        var diff = p.bulanan - curCost;
+        $("mUpSum").innerHTML = "Biaya/bulan naik <b>" + money(diff, s) + "</b> (" + money(curCost, s) + " → " + money(p.bulanan, s) + ")" + (r.kredit != null ? " · saldo akun " + money(r.kredit, s) : "");
+      }
+      $("mPlan").onchange = upSum; upSum();
+      $("mGo").onclick = function () {
+        var btn = this; btn.disabled = true; btn.textContent = "Mengupgrade (±1 menit)...";
+        api({ action: "upgrade", akun: v.akun, id: v.id, plan: $("mPlan").value, label: v.label }).then(function (x) {
+          if (!x.ok) { $("mErr").textContent = x.error; btn.disabled = false; btn.textContent = "Upgrade sekarang"; return; }
+          closeModal(); toast("Upgrade selesai." + (x.catatan ? " " + x.catatan : "")); setTimeout(loadVps, 3000); loadAccounts();
+        });
+      };
+    });
+  }
+
+  // ---------------------------------------------------------------- buat server
+  function loadCatalog(refresh) {
+    return api({ action: "catalog", refresh: !!refresh }).then(function (r) { if (r.ok) { CAT = r; filled = false; fillCreate(); } });
+  }
+  function priceOf(planId, zone) { var z = CAT.harga[zone] || {}; return z[planId] != null ? z[planId] : null; }
+  var filled = false;
+  function fillCreate() {
+    if (!CAT) return;
+    var akunSel = $("cAkun").value;
+    $("cAkun").innerHTML = '<option value="auto">Otomatis: akun aktif dengan saldo terbesar</option>' + ACC.filter(function (a) { return a.aktif; }).map(function (a) {
+      return '<option value="' + a.id + '">' + esc(a.nama) + (a.info && a.info.ok ? " — saldo " + money(a.info.kredit, a.info.simbol) + " · " + a.info.jumlahServer + " server" : " — error") + "</option>";
+    }).join("");
+    if (akunSel) $("cAkun").value = akunSel;
+    if (!filled && CAT.zones.length) {
+      var groups = {};
+      CAT.zones.forEach(function (z) { var c = ZONE_ID[z.id.slice(0, 2)] || z.id.slice(0, 2).toUpperCase(); (groups[c] = groups[c] || []).push(z); });
+      $("cZone").innerHTML = Object.keys(groups).sort().map(function (k) { return '<optgroup label="' + esc(k) + '">' + groups[k].map(function (z) { return '<option value="' + z.id + '">' + esc(z.nama) + " (" + z.id + ")</option>"; }).join("") + "</optgroup>"; }).join("");
+      if (CAT.zones.some(function (z) { return z.id === "sg-sin1"; })) $("cZone").value = "sg-sin1";
+      var order = ["general", "dev", "hicpu", "himem", "cloudnative", "gpu"];
+      var tipe = Array.from(new Set(CAT.plans.map(function (p) { return p.tipe; }))).sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+      $("cTipe").innerHTML = tipe.map(function (t) { return '<option value="' + t + '">' + esc(TIPE[t] || t) + "</option>"; }).join("");
+      var tpls = CAT.templates.slice().sort(function (a, b) { return b.nama.localeCompare(a.nama); });
+      var fam = {};
+      tpls.forEach(function (t) { var f = (t.nama.split(" ")[0] || "Lain"); (fam[f] = fam[f] || []).push(t); });
+      $("cOs").innerHTML = Object.keys(fam).sort().map(function (f) { return '<optgroup label="' + esc(f) + '">' + fam[f].map(function (t) { return '<option value="' + t.id + '">' + esc(t.nama) + (/windows/i.test(t.nama) ? " (ada biaya lisensi)" : "") + "</option>"; }).join("") + "</optgroup>"; }).join("");
+      var ub = tpls.filter(function (t) { return /ubuntu server 24\.04/i.test(t.nama); })[0] || tpls.filter(function (t) { return /ubuntu/i.test(t.nama); })[0];
+      if (ub) $("cOs").value = ub.id;
+      filled = true;
+    }
+    if (!CAT.zones.length) { $("cSum").innerHTML = "Tambahkan akun mitra dulu, daftar lokasi & plan diambil dari UpCloud lewat akun itu."; return; }
+    fillPlans();
+  }
+  function fillPlans() {
+    var zone = $("cZone").value, t = $("cTipe").value, cur = $("cPlan").value;
+    var ps = CAT.plans.filter(function (p) { return p.tipe === t && priceOf(p.id, zone) != null; })
+      .sort(function (a, b) { return priceOf(a.id, zone) - priceOf(b.id, zone); });
+    $("cPlan").innerHTML = ps.length ? ps.map(function (p) {
+      return '<option value="' + esc(p.id) + '">' + p.vcpu + " vCPU · " + gb(p.ram) + " RAM · " + p.disk + " GB " + (p.tier === "standard" ? "SSD" : "MaxIOPS") + (p.gpu ? " · " + esc(p.gpu) : "") + " — " + money(priceOf(p.id, zone)) + "/bln</option>";
+    }).join("") : '<option value="">Tidak ada plan jenis ini di lokasi ini</option>';
+    if (cur && ps.some(function (p) { return p.id === cur; })) $("cPlan").value = cur;
+    summary();
+  }
+  function summary() {
+    var p = CAT && CAT.plans.filter(function (x) { return x.id === $("cPlan").value; })[0];
+    if (!p) { $("cSum").innerHTML = "Pilih plan."; return; }
+    var m = priceOf(p.id, $("cZone").value);
+    var a = ACC.filter(function (x) { return x.id === $("cAkun").value; })[0];
+    $("cSum").innerHTML = "Biaya/bulan: <b>" + money(m) + "</b> (ditagih per jam, maksimal 28 hari/bulan, tetap ditagih walau server mati)" + (a && a.info && a.info.ok
+      ? " · Saldo " + esc(a.nama) + ": <b>" + money(a.info.kredit, a.info.simbol) + "</b> → setelah 1 bulan <b style='color:" + (a.info.kredit - m < 0 ? "#ff8b9c" : "var(--ok)") + "'>" + money(a.info.kredit - m, a.info.simbol) + "</b>"
+      : " · akun dipilih otomatis (saldo terbesar yang cukup)");
+  }
+  $("cZone").addEventListener("change", fillPlans);
+  $("cTipe").addEventListener("change", fillPlans);
+  $("cPlan").addEventListener("change", summary);
+  $("cAkun").addEventListener("change", function () { summary(); $("wPaksa").hidden = true; });
+  $("cRefCat").addEventListener("click", function () {
+    $("cCatTime").textContent = "memuat…";
+    loadCatalog(true).then(function () { $("cCatTime").textContent = "diperbarui " + when(Date.now()); });
+  });
+  $("cLabel").addEventListener("input", function () { $("cHost").placeholder = this.value ? this.value.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/^-+|-+$/g, "") : "otomatis dari label"; });
+  $("cf").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!$("cPlan").value) { $("cErr").textContent = "Pilih plan."; return; }
+    $("cErr").textContent = ""; $("cRes").innerHTML = ""; $("cGo").disabled = true; $("cGo").textContent = "Membuat server...";
+    api({ action: "create", akun: $("cAkun").value, zone: $("cZone").value, plan: $("cPlan").value, template: $("cOs").value, label: $("cLabel").value, hostname: $("cHost").value,
+      sshPublic: $("cSsh").value.trim() || undefined, ipv6: $("cV6").checked, paksa: $("cPaksa").checked }).then(function (r) {
+      $("cGo").disabled = false; $("cGo").textContent = "Buat server";
+      if (!r.ok) { $("cErr").textContent = r.error; if (r.perluKonfirmasi) $("wPaksa").hidden = false; return; }
+      $("cRes").innerHTML = '<div class="res"><b>✅ Server dibuat di akun ' + esc(r.akun) + (r.otomatis ? " (dipilih otomatis)" : "") + "</b>" +
+        "<div style='margin-top:6px;color:var(--muted);font-size:14px'>" + esc(r.instance.label) + " · " + esc(zoneName(r.instance.zone)) + " · siap ±1–2 menit, IP muncul di tab Server.</div>" +
+        (r.password ? '<div class="pw"><span>Password ' + esc(r.user) + ':</span><code>' + esc(r.password) + '</code><button type="button" class="btn sm" id="cCopy">Salin</button></div><small style="color:var(--muted)">Tersimpan terenkripsi, bisa dilihat lagi di tab Server.' + (r.cloudInit ? " Login root dengan password aktif ±1 menit setelah server menyala." : "") + "</small>" : "") + "</div>";
+      if (r.password) $("cCopy").onclick = function () { copy(r.password); };
+      $("cLabel").value = ""; $("cHost").value = ""; $("cSsh").value = ""; $("cPaksa").checked = false; $("wPaksa").hidden = true;
+      loadVps(); loadAccounts().then(fillCreate);
+    });
+  });
+
+  // ---------------------------------------------------------------- riwayat
+  function loadLog() {
+    api({ action: "log" }).then(function (r) {
+      if (!r.ok) { $("lList").innerHTML = '<div class="empty">' + esc(r.error) + "</div>"; return; }
+      $("lList").innerHTML = r.log.length ? r.log.map(function (l) {
+        return '<div class="lg"><b>' + esc(l.aksi) + "</b> · " + esc(l.detail) + "<br><small>" + esc(l.oleh) + " · " + when(l.waktu) + "</small></div>";
+      }).join("") : '<div class="empty">Belum ada aktivitas.</div>';
+    });
+  }
+  $("lRef").addEventListener("click", loadLog);
+
+  function openModal(html) { $("mIn").innerHTML = html; $("modal").hidden = false; }
+  function closeModal() { $("modal").hidden = true; $("mIn").innerHTML = ""; }
+  $("modal").addEventListener("click", function (e) { if (e.target === $("modal") || e.target.hasAttribute("data-close")) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("modal").hidden) closeModal(); });
+
+  api({ action: "me" }).then(function (r) { if (r.ok) showApp(r.user); else showLogin(r._s === 503 ? r.error : ""); }).catch(function () { showLogin("Server tidak bisa dihubungi."); });
+})();
+</script>
+<script src="/assets/js/mdh-theme.js" defer></script>
+</body>
+</html>
