@@ -78,6 +78,42 @@ function planPrice(cat, plan, zone) {
   const z = cat.harga[zone] || {};
   return z[plan] != null ? z[plan] : null;
 }
+// Biaya bulanan LENGKAP satu server = plan + storage yang ditagih + IPv4 yang ditagih.
+//  - Starter/Premium: disk utama sebesar kuota plan sudah termasuk; kelebihan ukuran & disk tambahan ditagih; 1 IPv4 termasuk.
+//  - Cloud Native: semua storage & semua IPv4 publik ditagih (IPv6 gratis).
+function costOf(cat, s, det, ips) {
+  const base = planPrice(cat, s.plan, s.zone);
+  if (base == null) return { total: null, plan: null, storage: 0, ipv4: 0, disk: 0, lengkap: false };
+  const p = cat.plans.find((x) => x.id === s.plan);
+  const cn = (p && p.tipe === "cloudnative") || /^CLOUDNATIVE-/i.test(s.plan);
+  const stPrice = cat.storage[s.zone] || {};
+  const disks = det ? ((det.storage_devices && det.storage_devices.storage_device) || []).filter((x) => !x.type || x.type === "disk") : [];
+  const boot = disks.find((x) => x.boot_disk === "1" || x.boot_disk === 1) || disks[0];
+  let storage = 0, disk = 0, lengkap = !!det;
+  disks.forEach((x) => {
+    const size = Number(x.storage_size) || 0;
+    disk += size;
+    const tier = x.storage_tier || (p && p.tier) || "maxiops";
+    const harga = stPrice[tier];
+    const ditagih = cn ? size : x === boot ? Math.max(0, size - ((p && p.disk) || 0)) : size;
+    if (ditagih > 0) { if (harga == null) lengkap = false; else storage += ditagih * harga; }
+  });
+  const v4 = (ips || []).filter((i) => i.server === s.uuid && i.access === "public" && i.family === "IPv4").length;
+  const ipBayar = cn ? v4 : Math.max(0, v4 - 1);
+  const ipv4 = ipBayar * ((cat.ipv4 || {})[s.zone] || 0);
+  return { total: r2(base + storage + ipv4), plan: base, storage: r2(storage), ipv4: r2(ipv4), disk, lengkap };
+}
+async function serverDetails(a, servers) {
+  const dets = await Promise.all(servers.map((s) => uc(a.token, "GET", "/server/" + encodeURIComponent(s.uuid), null, 10000).then((d) => d.server || null, () => null)));
+  // kalau detail server tidak menyebut tier disk, ambil dari data storage-nya
+  await Promise.all(dets.filter(Boolean).flatMap((d) => ((d.storage_devices && d.storage_devices.storage_device) || [])
+    .filter((x) => (!x.type || x.type === "disk") && !x.storage_tier && x.storage)
+    .map((x) => uc(a.token, "GET", "/storage/" + encodeURIComponent(x.storage), null, 8000).then((r) => { x.storage_tier = r.storage && r.storage.tier; }, () => {}))));
+  return dets;
+}
+async function listIps(a) {
+  return uc(a.token, "GET", "/ip_address").then((j) => (j.ip_addresses && j.ip_addresses.ip_address) || [], () => []);
+}
 async function listServers(a) {
   const j = await uc(a.token, "GET", "/server");
   return (j.servers && j.servers.server) || [];
@@ -86,12 +122,13 @@ async function listServers(a) {
 // Saldo = credits akun UpCloud (sen -> satuan mata uang). Biaya/bulan = jumlah harga plan penuh semua server (672 jam).
 async function accountInfo(a) {
   try {
-    const [j, servers, cat] = await Promise.all([uc(a.token, "GET", "/account"), listServers(a), catalog(false, a)]);
+    const [j, servers, cat, ips] = await Promise.all([uc(a.token, "GET", "/account"), listServers(a), catalog(false, a), listIps(a)]);
+    const dets = await serverDetails(a, servers);
     const acc = j.account || {};
     let currency = "EUR";
     try { const d = await uc(a.token, "GET", "/account/details", null, 6000); currency = (d.account && d.account.currency) || currency; } catch (e) { /* tetap EUR */ }
     const saldo = r2((Number(acc.credits) || 0) / 100);
-    const server = servers.map((s) => ({ label: s.title, plan: s.plan, zone: s.zone, biaya: planPrice(cat, s.plan, s.zone) }));
+    const server = servers.map((s, i) => { const c = costOf(cat, s, dets[i], ips); return { label: s.title, plan: s.plan, zone: s.zone, biaya: c.total, rinci: c }; });
     const bulanan = r2(server.reduce((t, s) => t + (s.biaya || 0), 0));
     return {
       ok: true, username: acc.username || "", currency, simbol: CUR[currency] || currency + " ",
@@ -162,21 +199,20 @@ async function catalog(force, viaAcc) {
 
 // ---------------------------------------------------------------- daftar server
 async function serversOf(a, cat) {
-  const [servers, ips] = await Promise.all([
-    listServers(a),
-    uc(a.token, "GET", "/ip_address").then((j) => (j.ip_addresses && j.ip_addresses.ip_address) || []).catch(() => [])
-  ]);
+  const [servers, ips] = await Promise.all([listServers(a), listIps(a)]);
+  const dets = await serverDetails(a, servers);
   const byPlan = {};
   cat.plans.forEach((p) => { byPlan[p.id] = p; });
-  return servers.map((s) => {
+  return servers.map((s, idx) => {
+    const c = costOf(cat, s, dets[idx], ips);
     const mine = ips.filter((i) => i.server === s.uuid && i.access === "public");
     const v4 = mine.find((i) => i.family === "IPv4" && i.floating !== "yes");
     const v6 = mine.find((i) => i.family === "IPv6");
     const p = byPlan[s.plan];
     return {
       id: s.uuid, akun: a.id, akunNama: a.nama, label: s.title, hostname: s.hostname, ip: v4 ? v4.address : "", ipv6: v6 ? v6.address : "",
-      zone: s.zone, plan: s.plan, vcpu: Number(s.core_number) || (p && p.vcpu) || 0, ram: Number(s.memory_amount) || (p && p.ram) || 0, disk: p ? p.disk : 0,
-      state: s.state, biaya: planPrice(cat, s.plan, s.zone), dibuat: s.created ? new Date(Number(s.created) * 1000).toISOString() : "",
+      zone: s.zone, plan: s.plan, vcpu: Number(s.core_number) || (p && p.vcpu) || 0, ram: Number(s.memory_amount) || (p && p.ram) || 0, disk: c.disk || (p ? p.disk : 0),
+      state: s.state, biaya: c.total, rinci: c, dibuat: s.created ? new Date(Number(s.created) * 1000).toISOString() : "",
       tag: ((s.tags && s.tags.tag) || []).join(", ")
     };
   });
