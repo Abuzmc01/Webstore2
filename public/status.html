@@ -63,6 +63,9 @@ h1{margin:12px 0 8px;font-size:clamp(28px,5vw,40px);line-height:1.2;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .node{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .node .hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.node .pg{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;font-size:13px;color:var(--muted)}
+.node .pg b{font-variant-numeric:tabular-nums;font-size:13px;flex:none}
+.node .pg .g{color:var(--ok)}.node .pg .y{color:var(--warn)}.node .pg .r{color:var(--red2)}
 .node .hd b{color:#fff;font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 10px}
 .dot.online{background:var(--ok);box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 2s infinite}
@@ -105,7 +108,7 @@ footer a{color:var(--muted);margin:0 8px;text-decoration:none}
 <main>
 <div class="crumb"><a href="/">Home</a> / Status Nodes</div>
 <h1>Status Nodes MineIDHost</h1>
-<p class="lead">Kondisi setiap node hosting secara langsung. Halaman ini memperbarui diri setiap 30 detik.</p>
+<p class="lead">Kondisi setiap node hosting secara langsung. Halaman ini memperbarui diri setiap 30 detik. Ping diukur dari koneksi internet kamu sendiri ke tiap node.</p>
 
 <h2 class="sr" id="annH" hidden style="margin:0 0 10px;font-size:17px;color:#fff">Pengumuman</h2>
 <div class="anns" id="anns" hidden></div>
@@ -139,6 +142,55 @@ footer a{color:var(--muted);margin:0 8px;text-decoration:none}
   var LABEL = { online: "Online", offline: "Offline", maintenance: "Maintenance" };
   var $ = function (id) { return document.getElementById(id); };
   var timer = null;
+  var PING = {}; // id node -> ms (null = gagal), diukur dari browser pengunjung
+
+  // ---------------------------------------------------------------- ping dari browser ke node
+  function hit(url, ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+    var t0 = performance.now();
+    return fetch(url + (url.indexOf("?") > -1 ? "&" : "?") + "_=" + Date.now() + Math.random(), { mode: "no-cors", cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined })
+      .then(function () { clearTimeout(t); return performance.now() - t0; }, function () { clearTimeout(t); return null; });
+  }
+  // 1x pemanasan (DNS + koneksi + TLS), lalu 3x ukur di koneksi yang sama, ambil yang tercepat
+  function measure(url) {
+    return hit(url, 5000).then(function (first) {
+      if (first == null) return null;
+      var best = null, i = 0;
+      function next() {
+        if (i++ >= 3) return best == null ? first : best;
+        return hit(url, 3000).then(function (v) { if (v != null && (best == null || v < best)) best = v; return next(); });
+      }
+      return next();
+    });
+  }
+  function pingHtml(n) {
+    if (n.status !== "online" || !n.ping) return "";
+    if (!(n.id in PING)) return '<div class="pg" data-ping="' + n.id + '">Ping kamu: <b>mengukur…</b></div>';
+    var v = PING[n.id];
+    if (v == null) return '<div class="pg" data-ping="' + n.id + '">Ping kamu: <b class="r">tidak terjangkau</b></div>';
+    var ms = Math.max(1, Math.round(v));
+    return '<div class="pg" data-ping="' + n.id + '">Ping kamu: <b class="' + (ms < 60 ? "g" : ms < 150 ? "y" : "r") + '">' + ms + " ms</b></div>";
+  }
+  var measuring = false;
+  function measureAll(nodes) {
+    if (measuring || document.hidden) return;
+    var q = nodes.filter(function (n) { return n.status === "online" && n.ping; });
+    if (!q.length) return;
+    measuring = true;
+    var idx = 0;
+    function worker() {
+      if (idx >= q.length) return Promise.resolve();
+      var n = q[idx++];
+      return measure(n.ping).then(function (v) {
+        PING[n.id] = v;
+        var el = document.querySelector('[data-ping="' + n.id + '"]');
+        if (el) el.outerHTML = pingHtml(n);
+        return worker();
+      });
+    }
+    Promise.all([worker(), worker(), worker()]).then(function () { measuring = false; });
+  }
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function size(mb) { return mb >= 1024 ? (mb / 1024).toFixed(mb >= 10240 ? 0 : 1) + " GB" : Math.round(mb) + " MB"; }
@@ -182,7 +234,7 @@ footer a{color:var(--muted);margin:0 8px;text-decoration:none}
     });
     function card(n) {
       return '<div class="node"><div class="hd"><span class="dot ' + n.status + '"></span><b title="' + esc(n.name) + '">' + esc(n.name) +
-        '</b><span class="badge ' + n.status + '">' + LABEL[n.status] + "</span></div>" + bar("RAM", n.memory) + bar("Disk", n.disk) + "</div>";
+        '</b><span class="badge ' + n.status + '">' + LABEL[n.status] + "</span></div>" + pingHtml(n) + bar("RAM", n.memory) + bar("Disk", n.disk) + "</div>";
     }
     function onl(list) { return list.filter(function (n) { return n.status === "online"; }).length; }
     $("list").innerHTML = tiers.map(function (t) {
@@ -194,6 +246,7 @@ footer a{color:var(--muted);margin:0 8px;text-decoration:none}
           return '<h3 class="group">' + esc(k) + " <span>" + onl(g) + "/" + g.length + ' online</span></h3><div class="grid">' + g.map(card).join("") + "</div>";
         }).join("") + "</section>";
     }).join("");
+    measureAll(nodes);
   }
 
   // pengumuman dari tim (dikelola di halaman admin)

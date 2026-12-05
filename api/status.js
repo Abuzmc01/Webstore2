@@ -7,7 +7,8 @@
  *   PTERODACTYL_API_KEY  Application API key (ptla_...), izin Nodes: Read, Locations: Read
  *   STATUS_HIDE_NODES    opsional, nama/ID node yang disembunyikan, pisahkan koma
  *
- * Alamat (FQDN/IP) node tidak pernah dikirim ke browser.
+ * Untuk node online (HTTPS) dikirim URL ping Wings supaya browser pengunjung bisa mengukur ping (ms)
+ * dari jaringannya sendiri. Alamat ini memang sudah terlihat oleh pelanggan (console panel terhubung langsung ke Wings).
  */
 "use strict";
 
@@ -52,13 +53,16 @@ async function listNodes(base, key) {
   return out;
 }
 
+function wingsUrl(n) {
+  const scheme = n.scheme === "http" ? "http" : "https";
+  const port = n.behind_proxy ? (scheme === "https" ? 443 : 80) : (n.daemon_listen || 8080);
+  return scheme + "://" + n.fqdn + ":" + port + "/api/system";
+}
 // Node dianggap online kalau daemon Wings menjawab apa pun (401 tanpa token pun berarti hidup)
 async function pingNode(n) {
   if (!n.fqdn) return false;
-  const scheme = n.scheme === "http" ? "http" : "https";
-  const port = n.behind_proxy ? (scheme === "https" ? 443 : 80) : (n.daemon_listen || 8080);
   try {
-    await fetchT(scheme + "://" + n.fqdn + ":" + port + "/api/system", { method: "GET" }, NODE_TIMEOUT);
+    await fetchT(wingsUrl(n), { method: "GET" }, NODE_TIMEOUT);
     return true;
   } catch (e) {
     return false;
@@ -128,6 +132,7 @@ module.exports = async (req, res) => {
         tierLabel: tier.label,
         location: locationOf(name, tier, loc ? (loc.long || loc.short || "") : ""),
         status: maintenance ? "maintenance" : online[i] ? "online" : "offline",
+        ping: online[i] && n.scheme !== "http" ? wingsUrl(n) : "",
         memory: { total: num(n.memory), used: num(alloc.memory) },
         disk: { total: num(n.disk), used: num(alloc.disk) }
       };
