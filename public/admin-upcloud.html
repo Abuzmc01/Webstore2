@@ -230,8 +230,8 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
         var s = i.simbol;
         return '<div class="acc"><div class="h"><b>' + esc(a.nama) + "</b>" + (a.aktif ? (i.ok ? '<span class="tag ok">OK</span>' : '<span class="tag bad">Error</span>') : '<span class="tag off">Nonaktif</span>') + "</div>" +
           (i.ok ? '<div class="k" style="color:' + (i.kredit <= 0 ? "#ff8b9c" : i.kredit < i.bulanan ? "var(--warn)" : "#fff") + '">' + money(i.kredit, s) + '</div><small>saldo UpCloud (langsung dari akun)</small>' +
-            '<div class="cr"><span>Biaya/bulan<b>' + money(i.bulanan, s) + '</b></span><span>Sisa stlh 1 bln<b style="color:' + (i.sisaSetelah < 0 ? "#ff8b9c" : "#fff") + '">' + money(i.sisaSetelah, s) + '</b></span><span>Server<b>' + i.jumlahServer + "</b></span></div>" +
-            (i.server && i.server.length ? "<small>" + i.server.map(function (x) { return esc(x.label || x.plan) + " " + (x.biaya != null ? money(x.biaya, s) : "?") + "/bln"; }).join(" · ") + "</small>" : "") +
+            '<div class="cr"><span>Biaya/bulan (plan+storage+IP)<b>' + money(i.bulanan, s) + '</b></span><span>Sisa stlh 1 bln<b style="color:' + (i.sisaSetelah < 0 ? "#ff8b9c" : "#fff") + '">' + money(i.sisaSetelah, s) + '</b></span><span>Server<b>' + i.jumlahServer + "</b></span></div>" +
+            (i.server && i.server.length ? "<small>" + i.server.map(function (x) { return esc(x.label || x.plan) + " " + (x.biaya != null ? money(x.biaya, s) : "?") + "/bln" + (x.rinci && (x.rinci.storage || x.rinci.ipv4) ? " (plan " + money(x.rinci.plan, s) + (x.rinci.storage ? " + storage " + money(x.rinci.storage, s) : "") + (x.rinci.ipv4 ? " + IPv4 " + money(x.rinci.ipv4, s) : "") + ")" : ""); }).join(" · ") + "</small>" : "") +
             (i.tanpaHarga && i.tanpaHarga.length ? '<small style="color:var(--warn)">Harga plan tidak dikenal: ' + esc(i.tanpaHarga.join(", ")) + "</small>" : "") +
             "<small>" + esc(i.username) + (a.tanggal ? " · dibuat " + esc(a.tanggal.split("-").reverse().join("/")) : "") + "</small>"
           : '<small style="color:#ff8b9c;margin-top:8px">' + esc(i.error || "") + "</small>") +
@@ -303,7 +303,7 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
         '<td class="mono">' + (v.password
             ? '<span class="pwv" data-show="0" data-pw="' + esc(v.password) + '">••••••••</span> <button type="button" class="btn sm" data-eye="1">Lihat</button> <button type="button" class="btn sm" data-copy="' + esc(v.password) + '">Salin</button> <button type="button" class="btn sm" data-setpw="' + v.id + '">Ubah</button>'
             : '<span style="color:var(--muted)">belum ada</span> <button type="button" class="btn sm" data-setpw="' + v.id + '">Isi</button>') + "<small>user root</small></td>" +
-        "<td>" + v.vcpu + " vCPU · " + gb(v.ram) + "<small>" + (v.disk ? v.disk + " GB · " : "") + esc(v.plan) + (v.biaya != null ? " · " + money(v.biaya) + "/bln" + (/^CLOUDNATIVE-/i.test(v.plan) ? " + storage" : "") : "") + "</small></td>" +
+        "<td>" + v.vcpu + " vCPU · " + gb(v.ram) + "<small>" + (v.disk ? v.disk + " GB · " : "") + esc(v.plan) + (v.biaya != null ? " · <b>" + money(v.biaya) + "/bln</b>" : "") + (v.rinci && (v.rinci.storage || v.rinci.ipv4) ? "<br>plan " + money(v.rinci.plan) + (v.rinci.storage ? " + storage " + money(v.rinci.storage) : "") + (v.rinci.ipv4 ? " + IPv4 " + money(v.rinci.ipv4) : "") : "") + (v.rinci && !v.rinci.lengkap ? " (sebagian belum terhitung)" : "") + "</small></td>" +
         "<td>" + statusTag(v) + "</td>" +
         '<td><div class="acts">' +
         (on ? '<button type="button" class="btn sm" data-p="reboot" data-id="' + v.id + '">Restart</button><button type="button" class="btn sm" data-p="stop" data-id="' + v.id + '">Stop</button>' : "") +
