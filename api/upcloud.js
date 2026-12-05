@@ -430,6 +430,8 @@ module.exports = async (req, res) => {
           storage_devices: { storage_device: [{ action: "clone", storage: tpl.id, title: label + " disk", size: diskSize, tier }] },
           networking: { interfaces: { interface: ifaces } },
           password_delivery: "none",
+          // Auto backup (Simple Backup) default MATI; hanya aktif kalau admin memilihnya di form
+          simple_backup: ["0430,dailies", "0430,weeklies", "0430,monthlies"].includes(String(b.backup)) ? String(b.backup) : "no",
           labels: { label: [{ key: "dibuat-oleh", value: "mineidhost" }] }
         };
         const userKey = String(b.sshPublic || "").trim();
@@ -449,7 +451,7 @@ module.exports = async (req, res) => {
         const v = r.server || {};
         if (!password) password = v.password || "";
         if (password) await redis(["HSET", PW_KEY, v.uuid, encrypt({ password, akun: acc.id, waktu: Date.now(), user: windows ? "Administrator" : "root" })]);
-        await log(oleh, "buat server", `${label} · ${plan.id}${cn ? " + " + diskSize + " GB " + tier : ""} · ${b.zone} · ${tpl.nama} · akun ${acc.nama}`);
+        await log(oleh, "buat server", `${label} · ${plan.id}${cn ? " + " + diskSize + " GB " + tier : ""} · backup ${server.simple_backup === "no" ? "mati" : server.simple_backup.split(",")[1]} · ${b.zone} · ${tpl.nama} · akun ${acc.nama}`);
         return send(res, 200, {
           ok: true, akun: acc.nama, otomatis: !b.akun || b.akun === "auto", password, user: windows ? "Administrator" : "root", cloudInit: tpl.jenis === "cloud-init",
           instance: { id: v.uuid, label, zone: b.zone, plan: plan.id }
