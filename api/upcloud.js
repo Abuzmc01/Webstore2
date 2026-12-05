@@ -15,7 +15,8 @@ const { env, redis, encrypt, decrypt, clip, HOST_RE, send, readBody, safeEq, con
 const ACC_KEY = "mdh:upcloud:accounts";
 const PW_KEY = "mdh:upcloud:pw";
 const LOG_KEY = "mdh:upcloud:log";
-const CAT_KEY = "mdh:upcloud:catalog:v1";
+const CAT_KEY = "mdh:upcloud:catalog:v2";
+const TIERS = ["maxiops", "standard", "hdd"]; // hdd = Archive di API
 const SESSION_HOURS = 12;
 const UC = "https://api.upcloud.com/1.3";
 const JAM_PER_BULAN = 672;
@@ -103,14 +104,22 @@ async function accountInfo(a) {
 }
 
 // ---------------------------------------------------------------- katalog (zona, plan, harga, template OS) cache 6 jam
+// 3 kelompok paket UpCloud: Starter (DEV-), Premium (Balanced / High CPU / High Memory), Cloud Native (storage terpisah)
 function kategori(name) {
   const n = String(name).toUpperCase();
-  if (n.startsWith("DEV-")) return "dev";
-  if (n.startsWith("HICPU-")) return "hicpu";
-  if (n.startsWith("HIMEM-")) return "himem";
-  if (n.startsWith("GPU-")) return "gpu";
-  if (n.startsWith("CLOUDNATIVE-")) return "cloudnative";
-  return "general";
+  if (n.startsWith("DEV-")) return { tipe: "starter", sub: "" };
+  if (n.startsWith("CLOUDNATIVE-")) return { tipe: "cloudnative", sub: "" };
+  if (n.startsWith("GPU-")) return { tipe: "gpu", sub: "" };
+  if (n.startsWith("HICPU-")) return { tipe: "premium", sub: "hicpu" };
+  if (n.startsWith("HIMEM-")) return { tipe: "premium", sub: "himem" };
+  return { tipe: "premium", sub: "balanced" };
+}
+// biaya bulanan server Cloud Native = plan + storage (GB x harga tier) + 1 IPv4 publik
+function cnCost(cat, zone, planId, size, tier) {
+  const base = planPrice(cat, planId, zone);
+  const st = (cat.storage[zone] || {})[tier];
+  if (base == null || st == null) return null;
+  return r2(base + size * st + ((cat.ipv4 || {})[zone] || 0));
 }
 async function catalog(force, viaAcc) {
   if (!force) {
@@ -125,23 +134,26 @@ async function catalog(force, viaAcc) {
     uc(a.token, "GET", "/storage/template"),
     uc(a.token, "GET", "/price")
   ]);
-  const harga = {};
+  const harga = {}, storage = {}, ipv4 = {};
+  const bln = (o) => Number(o.price) * JAM_PER_BULAN / 100 / (Number(o.amount) || 1);
   ((pr.prices && pr.prices.zone) || []).forEach((zone) => {
-    const m = {};
+    const m = {}, st = {};
     Object.keys(zone).forEach((k) => {
-      if (k.startsWith("server_plan_") && zone[k] && zone[k].price != null) m[k.slice(12)] = r2(Number(zone[k].price) * JAM_PER_BULAN / 100);
+      if (k.startsWith("server_plan_") && zone[k] && zone[k].price != null) m[k.slice(12)] = r2(bln(zone[k]));
     });
-    harga[zone.name] = m;
+    TIERS.forEach((t) => { const o = zone["storage_" + t]; if (o && o.price != null) st[t] = Math.round(bln(o) * 10000) / 10000; });
+    harga[zone.name] = m; storage[zone.name] = st;
+    if (zone.ipv4_address && zone.ipv4_address.price != null) ipv4[zone.name] = r2(bln(zone.ipv4_address));
   });
   const cat = {
     zones: ((z.zones && z.zones.zone) || []).filter((x) => x.public !== "no").map((x) => ({ id: x.id, nama: x.description || x.id })),
     plans: ((p.plans && p.plans.plan) || []).map((x) => ({
-      id: x.name, tipe: kategori(x.name), vcpu: Number(x.core_number) || 0, ram: Number(x.memory_amount) || 0,
+      id: x.name, tipe: kategori(x.name).tipe, sub: kategori(x.name).sub, vcpu: Number(x.core_number) || 0, ram: Number(x.memory_amount) || 0,
       disk: Number(x.storage_size) || 0, tier: x.storage_tier || "maxiops", bw: Number(x.public_traffic_out) || 0,
       gpu: x.gpu_amount ? x.gpu_amount + "× " + (x.gpu_model || "GPU") : ""
     })),
     templates: ((t.storages && t.storages.storage) || []).map((x) => ({ id: x.uuid, nama: x.title, jenis: x.template_type || "native" })),
-    harga,
+    harga, storage, ipv4,
     waktu: Date.now()
   };
   await redis(["SET", CAT_KEY, JSON.stringify(cat), "EX", 21600]);
@@ -339,8 +351,16 @@ module.exports = async (req, res) => {
         const plan = cat.plans.find((p) => p.id === b.plan);
         if (!plan) return send(res, 400, { ok: false, error: "Plan tidak dikenal." });
         if (!cat.zones.find((z) => z.id === b.zone)) return send(res, 400, { ok: false, error: "Lokasi (zone) tidak dikenal." });
-        const harga = planPrice(cat, plan.id, b.zone);
-        if (harga == null) return send(res, 400, { ok: false, error: "Plan ini tidak tersedia di lokasi itu." });
+        const cn = plan.tipe === "cloudnative";
+        let diskSize = plan.disk || 25, tier = plan.tier;
+        if (cn) {
+          diskSize = Math.round(Number(b.diskSize));
+          tier = String(b.tier || "");
+          if (!(diskSize >= 10 && diskSize <= 4096)) return send(res, 400, { ok: false, error: "Ukuran storage Cloud Native 10–4096 GB." });
+          if (!TIERS.includes(tier)) return send(res, 400, { ok: false, error: "Pilih jenis storage." });
+        }
+        const harga = cn ? cnCost(cat, b.zone, plan.id, diskSize, tier) : planPrice(cat, plan.id, b.zone);
+        if (harga == null) return send(res, 400, { ok: false, error: cn ? "Plan atau jenis storage ini tidak tersedia di lokasi itu." : "Plan ini tidak tersedia di lokasi itu." });
         const tpl = cat.templates.find((t) => t.id === b.template);
         if (!tpl) return send(res, 400, { ok: false, error: "Sistem operasi tidak dikenal." });
         const label = clip(b.label, 60) || "mineidhost-" + b.zone;
@@ -371,7 +391,7 @@ module.exports = async (req, res) => {
         if (b.ipv6 !== false) ifaces.push({ ip_addresses: { ip_address: [{ family: "IPv6" }] }, type: "public" });
         const server = {
           zone: b.zone, title: label, hostname, plan: plan.id,
-          storage_devices: { storage_device: [{ action: "clone", storage: tpl.id, title: label + " disk", size: plan.disk || 25, tier: plan.tier }] },
+          storage_devices: { storage_device: [{ action: "clone", storage: tpl.id, title: label + " disk", size: diskSize, tier }] },
           networking: { interfaces: { interface: ifaces } },
           password_delivery: "none",
           labels: { label: [{ key: "dibuat-oleh", value: "mineidhost" }] }
@@ -393,7 +413,7 @@ module.exports = async (req, res) => {
         const v = r.server || {};
         if (!password) password = v.password || "";
         if (password) await redis(["HSET", PW_KEY, v.uuid, encrypt({ password, akun: acc.id, waktu: Date.now(), user: windows ? "Administrator" : "root" })]);
-        await log(oleh, "buat server", `${label} · ${plan.id} · ${b.zone} · ${tpl.nama} · akun ${acc.nama}`);
+        await log(oleh, "buat server", `${label} · ${plan.id}${cn ? " + " + diskSize + " GB " + tier : ""} · ${b.zone} · ${tpl.nama} · akun ${acc.nama}`);
         return send(res, 200, {
           ok: true, akun: acc.nama, otomatis: !b.akun || b.akun === "auto", password, user: windows ? "Administrator" : "root", cloudInit: tpl.jenis === "cloud-init",
           instance: { id: v.uuid, label, zone: b.zone, plan: plan.id }
@@ -419,8 +439,10 @@ module.exports = async (req, res) => {
         const disk = Math.max(0, ...(((sv.storage_devices && sv.storage_devices.storage_device) || []).map((x) => Number(x.storage_size) || 0)));
         const now = cat.plans.find((p) => p.id === sv.plan) || null;
         const nowCost = planPrice(cat, sv.plan, sv.zone) || 0;
+        const cnNow = now ? now.tipe === "cloudnative" : false;
         const plans = cat.plans
-          .filter((p) => p.id !== sv.plan && planPrice(cat, p.id, sv.zone) != null && p.disk >= disk && p.tipe !== "gpu" &&
+          .filter((p) => p.id !== sv.plan && planPrice(cat, p.id, sv.zone) != null && p.tipe !== "gpu" &&
+            (cnNow ? p.tipe === "cloudnative" : p.tipe !== "cloudnative" && p.disk >= disk) &&
             (!now || (p.vcpu >= now.vcpu && p.ram >= now.ram && (p.vcpu > now.vcpu || p.ram > now.ram || p.disk > now.disk))))
           .map((p) => Object.assign({}, p, { bulanan: planPrice(cat, p.id, sv.zone) }))
           .filter((p) => p.bulanan > nowCost)
@@ -441,7 +463,7 @@ module.exports = async (req, res) => {
         let catatan = "";
         const disks = (sv.storage_devices && sv.storage_devices.storage_device) || [];
         const boot = disks.find((x) => x.boot_disk === "1" || x.boot_disk === 1) || disks[0];
-        if (boot && target.disk > Number(boot.storage_size)) {
+        if (boot && target.tipe !== "cloudnative" && target.disk > Number(boot.storage_size)) {
           try {
             await uc(a.token, "PUT", "/storage/" + enc(boot.storage), { storage: { size: target.disk } });
             try { await uc(a.token, "POST", "/storage/" + enc(boot.storage) + "/resize"); }
