@@ -138,8 +138,11 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
       <div class="fg">
         <div class="full"><label class="l" for="cAkun">Akun mitra</label><select id="cAkun"></select></div>
         <div><label class="l" for="cZone">Lokasi</label><select id="cZone"></select></div>
-        <div><label class="l" for="cTipe">Jenis plan</label><select id="cTipe"></select></div>
+        <div><label class="l" for="cTipe">Paket</label><select id="cTipe"></select></div>
+        <div id="wSub"><label class="l" for="cSub">Tipe Premium</label><select id="cSub"><option value="balanced">Balanced</option><option value="hicpu">High CPU</option><option value="himem">High Memory</option></select></div>
         <div class="full"><label class="l" for="cPlan">Plan</label><select id="cPlan"></select><div class="other"><a id="cRefCat">Perbarui daftar plan dari UpCloud</a> <span id="cCatTime"></span></div></div>
+        <div id="wCn1" hidden><label class="l" for="cTier">Jenis storage</label><select id="cTier"></select></div>
+        <div id="wCn2" hidden><label class="l" for="cDisk">Ukuran storage (GB)</label><input class="inp" id="cDisk" type="number" inputmode="numeric" min="10" max="4096" step="1" value="50"></div>
         <div class="full"><label class="l" for="cOs">Sistem operasi</label><select id="cOs"></select></div>
         <div><label class="l" for="cLabel">Label</label><input class="inp" id="cLabel" maxlength="60" placeholder="contoh: sgp-mc-1"></div>
         <div><label class="l" for="cHost">Hostname (opsional)</label><input class="inp" id="cHost" maxlength="63" placeholder="otomatis dari label"></div>
@@ -176,7 +179,10 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var CAT = null, ACC = [], VPS = [], refreshTimer = null;
-  var TIPE = { general: "General Purpose", dev: "Developer (murah)", hicpu: "High CPU", himem: "High Memory", cloudnative: "Cloud Native", gpu: "GPU" };
+  var TIPE = { starter: "Starter", premium: "Premium", cloudnative: "Cloud Native" };
+  var SUB = { balanced: "Balanced", hicpu: "High CPU", himem: "High Memory" };
+  var TIER = { maxiops: "MaxIOPS (tercepat)", standard: "Standard", hdd: "Archive (HDD, murah)" };
+  function planName(p) { return (TIPE[p.tipe] || p.tipe) + (p.sub && p.sub !== "balanced" ? " " + SUB[p.sub] : ""); }
   var ZONE_ID = { sg: "Singapura", au: "Australia", de: "Jerman", fi: "Finlandia", nl: "Belanda", uk: "Inggris", us: "Amerika", es: "Spanyol", pl: "Polandia", se: "Swedia", dk: "Denmark", no: "Norwegia" };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function sym() { var a = ACC.filter(function (x) { return x.info && x.info.ok; })[0]; return a ? a.info.simbol : "€"; }
@@ -297,7 +303,7 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
         '<td class="mono">' + (v.password
             ? '<span class="pwv" data-show="0" data-pw="' + esc(v.password) + '">••••••••</span> <button type="button" class="btn sm" data-eye="1">Lihat</button> <button type="button" class="btn sm" data-copy="' + esc(v.password) + '">Salin</button> <button type="button" class="btn sm" data-setpw="' + v.id + '">Ubah</button>'
             : '<span style="color:var(--muted)">belum ada</span> <button type="button" class="btn sm" data-setpw="' + v.id + '">Isi</button>') + "<small>user root</small></td>" +
-        "<td>" + v.vcpu + " vCPU · " + gb(v.ram) + "<small>" + (v.disk ? v.disk + " GB · " : "") + esc(v.plan) + (v.biaya != null ? " · " + money(v.biaya) + "/bln" : "") + "</small></td>" +
+        "<td>" + v.vcpu + " vCPU · " + gb(v.ram) + "<small>" + (v.disk ? v.disk + " GB · " : "") + esc(v.plan) + (v.biaya != null ? " · " + money(v.biaya) + "/bln" + (/^CLOUDNATIVE-/i.test(v.plan) ? " + storage" : "") : "") + "</small></td>" +
         "<td>" + statusTag(v) + "</td>" +
         '<td><div class="acts">' +
         (on ? '<button type="button" class="btn sm" data-p="reboot" data-id="' + v.id + '">Restart</button><button type="button" class="btn sm" data-p="stop" data-id="' + v.id + '">Stop</button>' : "") +
@@ -355,15 +361,15 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
       var head = "<h3>Upgrade " + esc(v.label) + "</h3>";
       if (!r.ok) { $("mIn").innerHTML = head + '<div class="e">' + esc(r.error) + '</div><div class="row"><button type="button" class="btn" data-close>Tutup</button></div>'; return; }
       var s = r.simbol, cur = r.sekarang, curCost = cur ? cur.bulanan : 0;
-      function spec(p) { return p.vcpu + " vCPU · " + gb(p.ram) + " RAM · " + p.disk + " GB"; }
+      function spec(p) { return p.vcpu + " vCPU · " + gb(p.ram) + " RAM" + (p.tipe === "cloudnative" ? " (storage tetap)" : " · " + p.disk + " GB"); }
       if (!r.plans.length) { $("mIn").innerHTML = head + "<p>Tidak ada paket yang lebih besar di lokasi " + esc(zoneName(v.zone)) + ".</p>" + '<div class="row"><button type="button" class="btn" data-close>Tutup</button></div>'; return; }
       $("mIn").innerHTML = head +
         "<p>Sekarang: <b>" + esc(cur ? spec(cur) : v.plan) + "</b>" + (cur ? " — " + money(curCost, s) + "/bln" : "") + "</p>" +
         '<label class="l">Upgrade ke (paket berikutnya sudah dipilih)</label><select id="mPlan">' + r.plans.map(function (p) {
-          return '<option value="' + esc(p.id) + '">' + esc(TIPE[p.tipe] || p.tipe) + " · " + esc(spec(p)) + " — " + money(p.bulanan, s) + "/bln (+" + money(p.bulanan - curCost, s) + ")</option>";
+          return '<option value="' + esc(p.id) + '">' + esc(planName(p)) + " · " + esc(spec(p)) + " — " + money(p.bulanan, s) + "/bln (+" + money(p.bulanan - curCost, s) + ")</option>";
         }).join("") + "</select>" +
         '<div class="sum" id="mUpSum" style="margin-top:4px"></div>' +
-        "<p style=\"margin-top:10px\">Server akan <b>dimatikan</b> sebentar, paket diganti, disk diperbesar kalau paket baru lebih besar, lalu <b>dinyalakan lagi</b> otomatis. Data tidak hilang. Disk tidak bisa dikecilkan lagi setelah diperbesar.</p>" +
+        "<p style=\"margin-top:10px\">Server akan <b>dimatikan</b> sebentar, paket diganti" + (cur && cur.tipe === "cloudnative" ? " (Cloud Native hanya bisa pindah ke Cloud Native lain, storage tidak berubah)" : ", disk diperbesar kalau paket baru lebih besar") + ", lalu <b>dinyalakan lagi</b> otomatis. Data tidak hilang.</p>" +
         '<div class="e" id="mErr"></div><div class="row"><button type="button" class="btn pri" id="mGo">Upgrade sekarang</button><button type="button" class="btn" data-close>Batal</button></div>';
       function upSum() {
         var p = r.plans.filter(function (x) { return x.id === $("mPlan").value; })[0];
@@ -399,9 +405,10 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
       CAT.zones.forEach(function (z) { var c = ZONE_ID[z.id.slice(0, 2)] || z.id.slice(0, 2).toUpperCase(); (groups[c] = groups[c] || []).push(z); });
       $("cZone").innerHTML = Object.keys(groups).sort().map(function (k) { return '<optgroup label="' + esc(k) + '">' + groups[k].map(function (z) { return '<option value="' + z.id + '">' + esc(z.nama) + " (" + z.id + ")</option>"; }).join("") + "</optgroup>"; }).join("");
       if (CAT.zones.some(function (z) { return z.id === "sg-sin1"; })) $("cZone").value = "sg-sin1";
-      var order = ["general", "dev", "hicpu", "himem", "cloudnative", "gpu"];
-      var tipe = Array.from(new Set(CAT.plans.map(function (p) { return p.tipe; }))).sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
-      $("cTipe").innerHTML = tipe.map(function (t) { return '<option value="' + t + '">' + esc(TIPE[t] || t) + "</option>"; }).join("");
+      var order = ["starter", "premium", "cloudnative"];
+      var tipe = order.filter(function (t) { return CAT.plans.some(function (p) { return p.tipe === t; }); });
+      $("cTipe").innerHTML = tipe.map(function (t) { return '<option value="' + t + '">' + esc(TIPE[t]) + "</option>"; }).join("");
+      if (tipe.indexOf("premium") > -1) $("cTipe").value = "premium";
       var tpls = CAT.templates.slice().sort(function (a, b) { return b.nama.localeCompare(a.nama); });
       var fam = {};
       tpls.forEach(function (t) { var f = (t.nama.split(" ")[0] || "Lain"); (fam[f] = fam[f] || []).push(t); });
@@ -413,12 +420,21 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
     if (!CAT.zones.length) { $("cSum").innerHTML = "Tambahkan akun mitra dulu, daftar lokasi & plan diambil dari UpCloud lewat akun itu."; return; }
     fillPlans();
   }
+  function stPrice(zone, tier) { var z = (CAT.storage || {})[zone] || {}; return z[tier] != null ? z[tier] : null; }
+  function fillTier() {
+    var zone = $("cZone").value, cur = $("cTier").value || "maxiops";
+    var ts = ["maxiops", "standard", "hdd"].filter(function (t) { return stPrice(zone, t) != null; });
+    $("cTier").innerHTML = ts.map(function (t) { return '<option value="' + t + '">' + TIER[t] + " — " + money(stPrice(zone, t)) + "/GB/bln</option>"; }).join("") || '<option value="">Tidak tersedia di lokasi ini</option>';
+    if (ts.indexOf(cur) > -1) $("cTier").value = cur;
+  }
   function fillPlans() {
-    var zone = $("cZone").value, t = $("cTipe").value, cur = $("cPlan").value;
-    var ps = CAT.plans.filter(function (p) { return p.tipe === t && priceOf(p.id, zone) != null; })
+    var zone = $("cZone").value, t = $("cTipe").value, sub = $("cSub").value, cur = $("cPlan").value, cn = t === "cloudnative";
+    $("wSub").hidden = t !== "premium"; $("wCn1").hidden = !cn; $("wCn2").hidden = !cn;
+    if (cn) fillTier();
+    var ps = CAT.plans.filter(function (p) { return p.tipe === t && (t !== "premium" || p.sub === sub) && priceOf(p.id, zone) != null; })
       .sort(function (a, b) { return priceOf(a.id, zone) - priceOf(b.id, zone); });
     $("cPlan").innerHTML = ps.length ? ps.map(function (p) {
-      return '<option value="' + esc(p.id) + '">' + p.vcpu + " vCPU · " + gb(p.ram) + " RAM · " + p.disk + " GB " + (p.tier === "standard" ? "SSD" : "MaxIOPS") + (p.gpu ? " · " + esc(p.gpu) : "") + " — " + money(priceOf(p.id, zone)) + "/bln</option>";
+      return '<option value="' + esc(p.id) + '">' + p.vcpu + " vCPU · " + gb(p.ram) + " RAM" + (cn ? "" : " · " + p.disk + " GB " + (p.tier === "standard" ? "Standard" : "MaxIOPS")) + " — " + money(priceOf(p.id, zone)) + "/bln" + (cn ? " + storage" : "") + "</option>";
     }).join("") : '<option value="">Tidak ada plan jenis ini di lokasi ini</option>';
     if (cur && ps.some(function (p) { return p.id === cur; })) $("cPlan").value = cur;
     summary();
@@ -426,14 +442,23 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
   function summary() {
     var p = CAT && CAT.plans.filter(function (x) { return x.id === $("cPlan").value; })[0];
     if (!p) { $("cSum").innerHTML = "Pilih plan."; return; }
-    var m = priceOf(p.id, $("cZone").value);
+    var zone = $("cZone").value, m = priceOf(p.id, zone), rinci = "";
+    if (p.tipe === "cloudnative") {
+      var size = Math.round(Number($("cDisk").value) || 0), sp = stPrice(zone, $("cTier").value), ip = (CAT.ipv4 || {})[zone] || 0;
+      if (sp == null) { $("cSum").innerHTML = "Jenis storage tidak tersedia di lokasi ini."; return; }
+      rinci = " = plan " + money(m) + " + storage " + size + " GB " + money(size * sp) + (ip ? " + IPv4 " + money(ip) : "");
+      m = Math.round((m + size * sp + ip) * 100) / 100;
+    }
     var a = ACC.filter(function (x) { return x.id === $("cAkun").value; })[0];
-    $("cSum").innerHTML = "Biaya/bulan: <b>" + money(m) + "</b> (ditagih per jam, maksimal 28 hari/bulan, tetap ditagih walau server mati)" + (a && a.info && a.info.ok
+    $("cSum").innerHTML = "Biaya/bulan: <b>" + money(m) + "</b>" + rinci + " (ditagih per jam, maksimal 28 hari/bulan, tetap ditagih walau server mati)" + (a && a.info && a.info.ok
       ? " · Saldo " + esc(a.nama) + ": <b>" + money(a.info.kredit, a.info.simbol) + "</b> → setelah 1 bulan <b style='color:" + (a.info.kredit - m < 0 ? "#ff8b9c" : "var(--ok)") + "'>" + money(a.info.kredit - m, a.info.simbol) + "</b>"
       : " · akun dipilih otomatis (saldo terbesar yang cukup)");
   }
   $("cZone").addEventListener("change", fillPlans);
   $("cTipe").addEventListener("change", fillPlans);
+  $("cSub").addEventListener("change", fillPlans);
+  $("cTier").addEventListener("change", summary);
+  $("cDisk").addEventListener("input", summary);
   $("cPlan").addEventListener("change", summary);
   $("cAkun").addEventListener("change", function () { summary(); $("wPaksa").hidden = true; });
   $("cRefCat").addEventListener("click", function () {
@@ -445,7 +470,7 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
     e.preventDefault();
     if (!$("cPlan").value) { $("cErr").textContent = "Pilih plan."; return; }
     $("cErr").textContent = ""; $("cRes").innerHTML = ""; $("cGo").disabled = true; $("cGo").textContent = "Membuat server...";
-    api({ action: "create", akun: $("cAkun").value, zone: $("cZone").value, plan: $("cPlan").value, template: $("cOs").value, label: $("cLabel").value, hostname: $("cHost").value,
+    api({ action: "create", akun: $("cAkun").value, zone: $("cZone").value, plan: $("cPlan").value, template: $("cOs").value, diskSize: $("cDisk").value, tier: $("cTier").value, label: $("cLabel").value, hostname: $("cHost").value,
       sshPublic: $("cSsh").value.trim() || undefined, ipv6: $("cV6").checked, paksa: $("cPaksa").checked }).then(function (r) {
       $("cGo").disabled = false; $("cGo").textContent = "Buat server";
       if (!r.ok) { $("cErr").textContent = r.error; if (r.perluKonfirmasi) $("wPaksa").hidden = false; return; }
