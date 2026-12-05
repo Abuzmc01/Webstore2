@@ -146,6 +146,7 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
         <div class="full"><label class="l" for="cOs">Sistem operasi</label><select id="cOs"></select></div>
         <div><label class="l" for="cLabel">Label</label><input class="inp" id="cLabel" maxlength="60" placeholder="contoh: sgp-mc-1"></div>
         <div><label class="l" for="cHost">Hostname (opsional)</label><input class="inp" id="cHost" maxlength="63" placeholder="otomatis dari label"></div>
+        <div class="full"><label class="l" for="cBackup">Auto backup</label><select id="cBackup"><option value="no" selected>Mati (tidak ada biaya backup)</option><option value="0430,dailies">Harian (ada biaya tambahan)</option><option value="0430,weeklies">Mingguan (ada biaya tambahan)</option><option value="0430,monthlies">Bulanan (ada biaya tambahan)</option></select></div>
         <div class="full"><label class="l" for="cSsh">SSH public key (opsional)</label><textarea id="cSsh" rows="2" placeholder="ssh-ed25519 AAAA... nama@hp"></textarea></div>
       </div>
       <div class="ck">
@@ -470,7 +471,7 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
     e.preventDefault();
     if (!$("cPlan").value) { $("cErr").textContent = "Pilih plan."; return; }
     $("cErr").textContent = ""; $("cRes").innerHTML = ""; $("cGo").disabled = true; $("cGo").textContent = "Membuat server...";
-    api({ action: "create", akun: $("cAkun").value, zone: $("cZone").value, plan: $("cPlan").value, template: $("cOs").value, diskSize: $("cDisk").value, tier: $("cTier").value, label: $("cLabel").value, hostname: $("cHost").value,
+    api({ action: "create", akun: $("cAkun").value, zone: $("cZone").value, plan: $("cPlan").value, template: $("cOs").value, diskSize: $("cDisk").value, tier: $("cTier").value, backup: $("cBackup").value, label: $("cLabel").value, hostname: $("cHost").value,
       sshPublic: $("cSsh").value.trim() || undefined, ipv6: $("cV6").checked, paksa: $("cPaksa").checked }).then(function (r) {
       $("cGo").disabled = false; $("cGo").textContent = "Buat server";
       if (!r.ok) { $("cErr").textContent = r.error; if (r.perluKonfirmasi) $("wPaksa").hidden = false; return; }
@@ -478,7 +479,7 @@ label.l{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
         "<div style='margin-top:6px;color:var(--muted);font-size:14px'>" + esc(r.instance.label) + " · " + esc(zoneName(r.instance.zone)) + " · siap ±1–2 menit, IP muncul di tab Server.</div>" +
         (r.password ? '<div class="pw"><span>Password ' + esc(r.user) + ':</span><code>' + esc(r.password) + '</code><button type="button" class="btn sm" id="cCopy">Salin</button></div><small style="color:var(--muted)">Tersimpan terenkripsi, bisa dilihat lagi di tab Server.' + (r.cloudInit ? " Login root dengan password aktif ±1 menit setelah server menyala." : "") + "</small>" : "") + "</div>";
       if (r.password) $("cCopy").onclick = function () { copy(r.password); };
-      $("cLabel").value = ""; $("cHost").value = ""; $("cSsh").value = ""; $("cPaksa").checked = false; $("wPaksa").hidden = true;
+      $("cLabel").value = ""; $("cHost").value = ""; $("cSsh").value = ""; $("cBackup").value = "no"; $("cPaksa").checked = false; $("wPaksa").hidden = true;
       loadVps(); loadAccounts().then(fillCreate);
     });
   });
