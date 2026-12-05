@@ -14,6 +14,7 @@
 	<link rel="stylesheet" type="text/css" href="assets/css/custom.css">
 <script>(function(){try{var t=localStorage.getItem("mdh-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <link rel="stylesheet" href="/assets/css/mdh-theme.css">
+<link rel="stylesheet" href="/assets/css/mdh-modern.css">
 </head>
 <body>	
 	
@@ -154,7 +155,48 @@
   }
 }
 </style>
-<!-- ======= END NAVBAR ======= -->
+<!-- ======= END NAVBAR ======= --><style>
+.mdh-page{padding:120px 0 70px}
+.mdh-page .mdh-headwrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.mdh-kick{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,31,69,.35);background:rgba(255,31,69,.08);color:#ff8fa0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.mdh-kick::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff1f45;box-shadow:0 0 10px #ff1f45}
+.mdh-page h1{color:#fff;font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.08;margin:14px 0 12px}
+.mdh-page .lead2{color:#c9c2c8;font-size:16px;line-height:1.75;max-width:600px}
+.mdh-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.mdh-acts .btn{border-radius:12px;padding:11px 20px;font-weight:600}
+.mdh-ghost{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);color:#fff}
+.mdh-ghost:hover{background:rgba(255,255,255,.09);color:#fff}
+.mdh-grid{max-width:1080px;margin:48px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.mdh-card{border-radius:18px;padding:22px;color:#c9c2c8;font-size:14.5px;line-height:1.65;position:relative}
+.mdh-card h3{color:#fff;font-size:17px;font-weight:700;margin:12px 0 6px}
+.mdh-card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--mdh-grad-soft);border:1px solid rgba(255,31,69,.3);color:#ff6b81;font-size:18px}
+.mdh-card a{color:#ff6b81}
+</style>
+<section class="mdh-page">
+  <div class="mdh-headwrap">
+    <div>
+      <span class="mdh-kick">Blog</span>
+      <h1>Blog <span class="mdh-grad-text">MineIDHost</span></h1>
+      <p class="lead2">Artikel, panduan, dan perbandingan seputar hosting Minecraft untuk pemain dan pemilik server di Indonesia.</p>
+      <div class="mdh-acts"><a href="/docs" class="btn mdh-ghost">Buka tutorial</a></div>
+    </div>
+    <figure class="mdh-art"><img src="/assets/images/3d/blog.svg" alt="Ilustrasi 3D laptop dengan kartu artikel melayang" width="800" height="600" decoding="async"></figure>
+  </div>
+  <div class="mdh-grid">
+    <a class="mdh-card" href="/hosting-minecraft-terbaik" style="text-decoration:none;display:block">
+      <div class="ic"><i class="fas fa-trophy"></i></div>
+      <h3>10 Hosting Minecraft Terbaik di Indonesia 2026</h3>
+      Perbandingan lokasi server, harga, prosesor, dan panel dari 10 pilihan hosting Minecraft untuk pemain Indonesia.
+      <div style="margin-top:12px;color:#ff6b81;font-weight:600">Baca artikel →</div>
+    </a>
+    <a class="mdh-card" href="/kerjasama-mesin" style="text-decoration:none;display:block">
+      <div class="ic"><i class="fas fa-server"></i></div>
+      <h3>Kerja Sama Penitipan Mesin</h3>
+      Cara kerja penitipan mesin server di MineIDHost, simulasi pendapatan, dan ketentuannya.
+      <div style="margin-top:12px;color:#ff6b81;font-weight:600">Baca selengkapnya →</div>
+    </a>
+  </div>
+</section>
 
 
 
@@ -895,5 +937,6 @@ body {
 </script>
 <script src="/assets/js/mdh-assistant.js" defer></script>
 <script src="/assets/js/mdh-theme.js" defer></script>
+<script src="/assets/js/mdh-modern.js" defer></script>
 </body>
 </html>

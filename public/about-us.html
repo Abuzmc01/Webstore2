@@ -14,6 +14,7 @@
 	<link rel="stylesheet" type="text/css" href="assets/css/custom.css">
 <script>(function(){try{var t=localStorage.getItem("mdh-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
 <link rel="stylesheet" href="/assets/css/mdh-theme.css">
+<link rel="stylesheet" href="/assets/css/mdh-modern.css">
 </head>
 <body>	
 	
@@ -157,12 +158,43 @@
 <!-- ======= END NAVBAR ======= -->
 
 
-</nav>    <div class="py-6 error">
-    <div class="container text-center py-5">
-        <h1 class="display-4 text-white fw-bolder">404</h1>
-        <p class="lead">Terjadi kesalahan: Halaman yang Anda cari tidak ditemukan.</p>
-        <a href="index.html" class="btn btn-primary">Kembali ke Home</a>
-    </div></div>
+</nav>    <style>
+.mdh-page{padding:120px 0 70px}
+.mdh-page .mdh-headwrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.mdh-kick{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,31,69,.35);background:rgba(255,31,69,.08);color:#ff8fa0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.mdh-kick::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff1f45;box-shadow:0 0 10px #ff1f45}
+.mdh-page h1{color:#fff;font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.08;margin:14px 0 12px}
+.mdh-page .lead2{color:#c9c2c8;font-size:16px;line-height:1.75;max-width:600px}
+.mdh-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.mdh-acts .btn{border-radius:12px;padding:11px 20px;font-weight:600}
+.mdh-ghost{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);color:#fff}
+.mdh-ghost:hover{background:rgba(255,255,255,.09);color:#fff}
+.mdh-grid{max-width:1080px;margin:48px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.mdh-card{border-radius:18px;padding:22px;color:#c9c2c8;font-size:14.5px;line-height:1.65;position:relative}
+.mdh-card h3{color:#fff;font-size:17px;font-weight:700;margin:12px 0 6px}
+.mdh-card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--mdh-grad-soft);border:1px solid rgba(255,31,69,.3);color:#ff6b81;font-size:18px}
+.mdh-card a{color:#ff6b81}
+</style>
+<section class="mdh-page">
+  <div class="mdh-headwrap">
+    <div>
+      <span class="mdh-kick">Tentang kami</span>
+      <h1>Tentang <span class="mdh-grad-text">MineIDHost</span></h1>
+      <p class="lead2">MineIDHost adalah penyedia layanan game hosting, dengan fokus utama Minecraft. Tujuan kami sederhana: server yang kencang dan stabil dengan harga yang tetap terjangkau untuk pemain Indonesia.</p>
+      <div class="mdh-acts">
+        <a href="/minecraft-hosting" class="btn btn-primary">Lihat paket hosting</a>
+        <a href="/status" class="btn mdh-ghost">Status node</a>
+      </div>
+    </div>
+    <figure class="mdh-art"><img src="/assets/images/3d/about.svg" alt="Ilustrasi 3D pusat data MineIDHost dengan rak server, blok Minecraft, dan perisai" width="800" height="600" decoding="async"></figure>
+  </div>
+  <div class="mdh-grid">
+    <div class="mdh-card"><div class="ic"><i class="fas fa-microchip"></i></div><h3>Prosesor kencang</h3>Node kami memakai prosesor AMD EPYC dan AMD Ryzen supaya TPS server tetap tinggi saat ramai pemain.</div>
+    <div class="mdh-card"><div class="ic"><i class="fas fa-earth-asia"></i></div><h3>Lokasi dekat Indonesia</h3>Data center di Indonesia (Ponorogo, Jawa Timur), ditambah node Asia seperti Singapura, untuk ping yang rendah. Pantau langsung di <a href="/status">Status Nodes</a>.</div>
+    <div class="mdh-card"><div class="ic"><i class="fas fa-shield-halved"></i></div><h3>Aman &amp; stabil</h3>Perlindungan DDoS dan pemantauan node setiap saat, supaya server kamu tetap online.</div>
+    <div class="mdh-card"><div class="ic"><i class="fas fa-headset"></i></div><h3>Bantuan langsung</h3>Hubungi tim lewat live chat, <a href="https://wa.me/6282377658840" target="_blank" rel="noopener">WhatsApp</a>, atau <a href="https://dsc.gg/mineidhost" target="_blank" rel="noopener">Discord</a>, atau baca <a href="/docs">tutorial</a> dan <a href="faq.html">FAQ</a>.</div>
+  </div>
+</section>
 
 
 <!-- ======= FOOTER ======= -->
@@ -900,5 +932,6 @@ body {
 </script>
 <script src="/assets/js/mdh-assistant.js" defer></script>
 <script src="/assets/js/mdh-theme.js" defer></script>
+<script src="/assets/js/mdh-modern.js" defer></script>
 </body>
 </html>
