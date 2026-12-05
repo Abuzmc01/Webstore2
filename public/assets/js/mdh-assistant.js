@@ -17,7 +17,7 @@
 
   /* ---------------------------------------------------------- style */
   var css = "" +
-    "#mdhA-btn{position:fixed;right:20px;bottom:20px;z-index:99990;width:58px;height:58px;border:0;border-radius:50%;cursor:pointer;" +
+    "#mdhA-btn{position:fixed;right:20px;bottom:20px;z-index:2147482990;width:58px;height:58px;border:0;border-radius:50%;cursor:pointer;" +
     "background:linear-gradient(135deg,#ff1e3c,#b4001c);color:#fff;box-shadow:0 6px 24px rgba(255,0,40,.45);display:flex;align-items:center;justify-content:center;transition:transform .2s}" +
     "#mdhA-btn:hover{transform:scale(1.07)}#mdhA-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}" +
     "#mdhA-btn::before{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(255,30,60,.55);animation:mdhAring 2.6s ease-out infinite}" +
@@ -29,7 +29,7 @@
     "#mdhA-btn[aria-expanded=true]::before,#mdhA-btn[aria-expanded=true] .on{display:none}" +
     "#mdhA-btn .on{position:absolute;right:3px;bottom:3px;width:14px;height:14px;border-radius:50%;background:#22c55e;border:2.5px solid #c8001f}" +
     "@media(prefers-reduced-motion:reduce){#mdhA-btn::before{animation:none}#mdhA-btn .ic{transition:none}}" +
-    "#mdhA{position:fixed;right:20px;bottom:90px;z-index:99991;width:370px;max-width:calc(100vw - 32px);height:560px;max-height:calc(100vh - 120px);" +
+    "#mdhA{position:fixed;right:20px;bottom:90px;z-index:2147482991;width:370px;max-width:calc(100vw - 32px);height:560px;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overscroll-behavior:contain;" +
     "display:none;flex-direction:column;background:#0b0b0e;border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;" +
     "box-shadow:0 20px 60px rgba(0,0,0,.65);font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#e8e8ee}" +
     "#mdhA.open{display:flex}" +
@@ -53,7 +53,7 @@
     "#mdhA form.i input:focus{border-color:rgba(255,49,80,.6)}" +
     "#mdhA form.i button.att{width:42px;background:#16161b;border:1px solid rgba(255,255,255,.1);font-size:17px}#mdhA form.i button.att[hidden]{display:none}" +
     "#mdhA img.ph{display:block;max-width:100%;max-height:260px;border-radius:9px;margin-top:4px;cursor:zoom-in;min-height:50px;background:#222;object-fit:cover}" +
-    "#mdhA-lb{position:fixed;inset:0;z-index:99995;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:14px}#mdhA-lb img{max-width:100%;max-height:100%;border-radius:8px}" +
+    "#mdhA-lb{position:fixed;inset:0;z-index:2147482995;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:14px}#mdhA-lb img{max-width:100%;max-height:100%;border-radius:8px}" +
     "#mdhA form.i button{width:44px;border:0;border-radius:10px;background:#ff173f;color:#fff;cursor:pointer;font-size:18px}" +
     "#mdhA .t input,#mdhA .t textarea{width:100%;box-sizing:border-box;margin-top:7px;padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.12);" +
     "background:#0e0e12;color:#fff;font-size:13.5px;font-family:inherit;outline:none}" +
@@ -66,7 +66,11 @@
     "#mdhA-btn .bd{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#fff;color:#ff173f;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}" +
     "#mdhA .b.adm{border-color:rgba(255,49,80,.35)}#mdhA form.i input:disabled{opacity:.5}" +
     "@keyframes mdhAd{0%,80%,100%{opacity:.3}40%{opacity:1}}" +
-    "@media(max-width:520px){#mdhA{right:8px;left:8px;width:auto;max-width:none;bottom:84px;height:calc(100vh - 168px)}#mdhA-btn{right:14px;bottom:14px}}";
+    "@media(min-width:521px) and (max-width:1100px){#mdhA{width:400px}}" +
+    "@media(max-height:720px){#mdhA{bottom:84px;height:calc(100vh - 100px);height:calc(100dvh - 100px);max-height:560px}#mdhA .m{padding:12px}}" +
+    "@media(max-height:480px){#mdhA .h{padding:9px 12px}#mdhA .chips{padding-bottom:6px}#mdhA form.i{padding:7px}}" +
+    "@media(max-width:520px){#mdhA{right:8px;left:8px;width:auto;max-width:none;bottom:84px;height:calc(100vh - 168px);height:calc(100dvh - 104px);max-height:none}#mdhA-btn{right:14px;bottom:14px}}" +
+    "#mdhA.kb{top:var(--mdhA-top,8px);bottom:auto;height:var(--mdhA-h,60vh);max-height:none}";
   var st = document.createElement("style");
   st.textContent = css;
   document.head.appendChild(st);
@@ -612,10 +616,28 @@
       poll();
     }
     startPoll();
+    fit();
     setTimeout(function () { if (!input.disabled) input.focus(); }, 50);
   }
+  // Saat keyboard layar terbuka (HP/tablet), panel mengikuti area yang benar-benar terlihat
+  // supaya kepala panel & kolom ketik tidak tertutup keyboard atau keluar layar.
+  function fit() {
+    var vv = window.visualViewport;
+    if (!vv || !box.classList.contains("open")) { box.classList.remove("kb"); return; }
+    var kb = window.innerHeight - vv.height > 120;
+    if (kb) {
+      box.style.setProperty("--mdhA-top", Math.round(vv.offsetTop + 8) + "px");
+      box.style.setProperty("--mdhA-h", Math.max(220, Math.round(vv.height - 16)) + "px");
+      box.classList.add("kb");
+      msgs.scrollTop = msgs.scrollHeight;
+    } else box.classList.remove("kb");
+  }
+  if (window.visualViewport) {
+    visualViewport.addEventListener("resize", fit);
+    visualViewport.addEventListener("scroll", fit);
+  }
   function close() {
-    box.classList.remove("open");
+    box.classList.remove("open", "kb");
     btn.setAttribute("aria-expanded", "false");
     startPoll();
   }
