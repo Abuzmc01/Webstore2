@@ -7,5 +7,10 @@
       "path": "/api/discord?sweep=1",
       "schedule": "0 17 * * *"
     }
-  ]
+  ],
+  "functions": {
+    "api/upcloud.js": {
+      "maxDuration": 60
+    }
+  }
 }
